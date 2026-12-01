@@ -49,18 +49,10 @@
                     <ul class="nav flex-column gap-1">
 
                         <li>
-                            <a href="{{ route('backoffice.admin-management.index') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
-                                <i class="bi bi-shield-lock fs-5"></i>
-                                <span class="small fw-medium">Admin Accounts</span>
-                            </a>
-                        </li>
-
-                        <li>
                             <a href="{{ route('backoffice.user-management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-people fs-5"></i>
-                                <span class="small fw-medium">User Accounts</span>
+                                <span class="small fw-medium">Accounts</span>
                             </a>
                         </li>
 
@@ -183,18 +175,10 @@
                     <ul class="nav flex-column gap-1">
 
                         <li>
-                            <a href="{{ route('backoffice.admin-management.index') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
-                                <i class="bi bi-shield-lock fs-5"></i>
-                                <span class="small fw-medium">Admin Accounts</span>
-                            </a>
-                        </li>
-
-                        <li>
                             <a href="{{ route('backoffice.user-management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-people fs-5"></i>
-                                <span class="small fw-medium">User Accounts</span>
+                                <span class="small fw-medium">Accounts</span>
                             </a>
                         </li>
 

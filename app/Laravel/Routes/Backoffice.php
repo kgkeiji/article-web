@@ -17,7 +17,6 @@ Route::group([
 
         Route::get('/', ['as' => 'dashboard', 'uses' => 'MainController@index']);
 
-        include_once app_path("Laravel/Routes/Backoffice/AdminManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/UserManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/ProfileManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/CMS.php");
