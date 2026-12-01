@@ -33,7 +33,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('backoffice.profile.index') }}"
+                    <a href="{{ route('backoffice.profile.show') }}"
                         class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                         <i class="bi bi-person-circle fs-5"></i>
                         <span class="small fw-medium">Profile</span>
@@ -124,7 +124,7 @@
                 </li>
 
                 <li>
-                    <a href="{{ route('backoffice.profile.index') }}"
+                    <a href="{{ route('backoffice.profile.show') }}"
                         class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                         data-bs-dismiss="offcanvas">
                         <i class="bi bi-person-circle fs-5"></i>
