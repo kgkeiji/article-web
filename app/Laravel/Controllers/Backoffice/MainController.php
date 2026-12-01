@@ -10,7 +10,7 @@ class MainController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['page-title'] = 'Dashboard';
+        $this->data['page_title'] = 'Backoffice Dashboard';
         return view('backoffice.dashboard', $this->data);
     }
 }

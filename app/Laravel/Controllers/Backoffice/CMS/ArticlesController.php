@@ -13,7 +13,7 @@ class ArticlesController extends Controller
     public function index(PageRequest $request)
     {
         $data = [
-            'page_title' => 'Articles',
+            'page_title' => 'Backoffice Articles',
             'articles' => Article::with('user')->latest()->paginate(15),
         ];
 

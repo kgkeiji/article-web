@@ -11,7 +11,7 @@ class ProfileController extends Controller
 {
     public function __construct()
     {
-        $this->data['page-title'] = "Account Management";
+        $this->data['page_title'] = "Profile Management";
     }
 
     // prof details
