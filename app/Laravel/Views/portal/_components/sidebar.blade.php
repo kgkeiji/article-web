@@ -9,8 +9,8 @@
                     width="40" height="auto">
 
                 <div class="lh-sm">
-                    <div class="fw-bold">TheArticle CMS</div>
-                    <small class="text-body-secondary">Content Management</small>
+                    <div class="fw-bold">User Portal</div>
+                    <small class="text-body-secondary">TheArticle CMS</small>
                 </div>
             </div>
         </div>
@@ -74,10 +74,10 @@
 
                     <div class="lh-sm">
                         <div class="fw-bold" id="sidebarMobileLabel">
-                            TheArticle CMS
+                            User Portal
                         </div>
                         <small class="text-body-secondary">
-                            Content Management
+                            TheArticle CMS
                         </small>
                     </div>
                 </div>
