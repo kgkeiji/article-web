@@ -5,6 +5,7 @@ namespace App\Laravel\Controllers\Backoffice;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Models\Admin;
 use App\Laravel\Models\User;
+use App\Laravel\Requests\Backoffice\AdminAccountRequest;
 use App\Laravel\Requests\Backoffice\AccountUpdateRequest;
 use Illuminate\Support\Facades\DB;
 // use DB;
@@ -24,12 +25,43 @@ class UserManagementController extends Controller
         return view('backoffice.user-management.index', $this->data);
     }
 
+    public function create(PageRequest $request)
+    {
+        return view('backoffice.user-management.create', $this->data);
+    }
+
     // show portal
     public function show(PageRequest $request, $id = null)
     {
         $this->data['record'] = User::find($id);
 
         return view('backoffice.user-management.show', $this->data);
+    }
+
+    public function store(AdminAccountRequest $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $user = new User();
+            $user->name = strtoupper($request->input('name'));
+            $user->email = strtolower($request->input('email'));
+            if ($request->filled('password')) {
+                $user->password = bcrypt($request->input('password'));
+            }
+            $user->save();
+
+            DB::commit();
+
+            session()->flash('notification-status', "success");
+            session()->flash('notification-msg', "Successfully registered account.");
+            return redirect()->route('backoffice.user-management.index');
+        } catch (\Exception $e) {
+            DB::rollback();
+            session()->flash('notification-status', "failed");
+            session()->flash('notification-msg', "Server error. Please try again later.");
+            return redirect()->back();
+        }
     }
 
     // edit portal
@@ -56,7 +88,7 @@ class UserManagementController extends Controller
 
             session()->flash('notification-status', "success");
             session()->flash('notification-msg', "Successfully updated.");
-            return redirect()->route('backoffice.user-management.update');
+            return redirect()->route('backoffice.user-management.index');
         } catch (\Exception $e) {
             DB::rollback();
             session()->flash('notification-status', "failed");
