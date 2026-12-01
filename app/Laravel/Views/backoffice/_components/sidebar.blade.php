@@ -100,6 +100,14 @@
                                 <span class="small fw-medium">Contact Page</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ route('backoffice.cms.articles') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.articles*') ? 'active' : '' }}">
+                                <i class="bi bi-newspaper fs-5"></i>
+                                <span class="small fw-medium">Articles</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
 
@@ -222,6 +230,14 @@
                                 {{ request()->routeIs('backoffice.cms.contact') ? 'active' : '' }}">
                                 <i class="bi bi-envelope fs-5"></i>
                                 <span class="small fw-medium">Contact Page</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('backoffice.cms.articles') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.articles*') ? 'active' : '' }}">
+                                <i class="bi bi-newspaper fs-5"></i>
+                                <span class="small fw-medium">Articles</span>
                             </a>
                         </li>
                     </ul>
