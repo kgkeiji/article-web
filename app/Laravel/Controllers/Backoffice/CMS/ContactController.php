@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Laravel\Controllers\Portal\CMS;
+namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\Contact;
@@ -50,10 +50,10 @@ class ContactController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['page_title'] = 'Portal Contact Page';
+        $this->data['page_title'] = 'Backoffice Contact Page';
         $this->data['contactSections'] = Contact::all()->keyBy('section');
 
-        return view('portal.cms.contact', $this->data);
+        return view('backoffice.cms.contact', $this->data);
     }
 
     public function store(PageRequest $request)
@@ -75,6 +75,6 @@ class ContactController extends Controller
         session()->flash('notification-status', 'success');
         session()->flash('notification-msg', 'Successfully updated Contact page.');
 
-        return redirect()->route('portal.cms.contact');
+        return redirect()->route('backoffice.cms.contact');
     }
 }

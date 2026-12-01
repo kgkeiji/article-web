@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Laravel\Controllers\Portal\CMS;
+namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\Home;
@@ -45,9 +45,9 @@ class HomeController extends Controller
             ],
         ];
 
-        $this->data['page_title'] = 'Portal Home Page';
+        $this->data['page_title'] = 'Backoffice Home Page';
         $this->data['homeSections'] = Home::all()->keyBy('section');
-        return view('portal.cms.home', $this->data);
+        return view('backoffice.cms.home', $this->data);
     }
 
     public function store(PageRequest $request)
@@ -71,7 +71,7 @@ class HomeController extends Controller
 
             session()->flash('notification-status', "success");
             session()->flash('notification-msg', "Successfully updated section content.");
-            return redirect()->route('portal.cms.home');
+            return redirect()->route('backoffice.cms.home');
         } catch (\Exception $e) {
             DB::rollback();
             session()->flash('notification-status', "failed");

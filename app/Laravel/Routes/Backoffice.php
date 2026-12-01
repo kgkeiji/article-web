@@ -20,6 +20,7 @@ Route::group([
         include_once app_path("Laravel/Routes/Backoffice/AdminManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/UserManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/ProfileManagement.php");
+        include_once app_path("Laravel/Routes/Backoffice/CMS.php");
 
         Route::get('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);;
     });

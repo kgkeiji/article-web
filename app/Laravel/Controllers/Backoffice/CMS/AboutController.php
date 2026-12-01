@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Laravel\Controllers\Portal\CMS;
+namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\About;
@@ -56,10 +56,10 @@ class AboutController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['page-title'] = 'Portal About Page';
+        $this->data['page_title'] = 'Backoffice About Page';
         $this->data['aboutSections'] = About::all()->keyBy('section');
 
-        return view('portal.cms.about', $this->data);
+        return view('backoffice.cms.about', $this->data);
     }
 
     public function store(PageRequest $request)
@@ -81,6 +81,6 @@ class AboutController extends Controller
         session()->flash('notification-status', 'success');
         session()->flash('notification-msg', 'Successfully updated About page.');
 
-        return redirect()->route('portal.cms.about');
+        return redirect()->route('backoffice.cms.about');
     }
 }

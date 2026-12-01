@@ -1,4 +1,4 @@
-@extends('portal._layouts.main')
+@extends('backoffice._layouts.main')
 
 @section('content')
     <main class="container py-4 py-md-5" style="max-width: 1040px;">
@@ -12,7 +12,7 @@
             </div>
         </div>
 
-        <form action="{{ route('portal.cms.about.store') }}" method="POST">
+        <form action="{{ route('backoffice.cms.about.store') }}" method="POST">
             @csrf
 
             @foreach ($sections as $section => $details)

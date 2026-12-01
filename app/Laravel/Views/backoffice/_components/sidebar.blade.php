@@ -67,6 +67,42 @@
                     </ul>
                 </li>
 
+                {{-- WEBSITE MANAGEMENT --}}
+                <li class="mt-3">
+                    <div class="small fw-bold text-uppercase text-body-secondary px-3 mb-2">
+                        Website Management
+                    </div>
+
+                    <ul class="nav flex-column gap-1">
+                        <li>
+                            <a href="{{ route('backoffice.cms.home') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.home') ? 'active' : '' }}">
+                                <i class="bi bi-house-door fs-5"></i>
+                                <span class="small fw-medium">Home Page</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('backoffice.cms.about') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.about') ? 'active' : '' }}">
+                                <i class="bi bi-info-circle fs-5"></i>
+                                <span class="small fw-medium">About Page</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('backoffice.cms.contact') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.contact') ? 'active' : '' }}">
+                                <i class="bi bi-envelope fs-5"></i>
+                                <span class="small fw-medium">Contact Page</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
             </ul>
         </div>
 
@@ -84,8 +120,8 @@
             <div class="d-flex align-items-center justify-content-between">
 
                 <div class="d-flex align-items-center gap-3">
-                    <img src="{{ asset('assets/images/logo-dark.png') }}" alt="TheArticle CMS Logo" class="sidebar-logo"
-                        width="40" height="40">
+                    <img src="{{ asset('assets/images/logo-dark.png') }}" alt="TheArticle CMS Logo"
+                        class="sidebar-logo" width="40" height="40">
 
                     <div class="lh-sm">
                         <div class="fw-bold" id="sidebarMobileLabel">
@@ -116,8 +152,7 @@
 
                 <li>
                     <a href="{{ route('backoffice.dashboard') }}"
-                        class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                        data-bs-dismiss="offcanvas">
+                        class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                         <i class="bi bi-grid-1x2 fs-5"></i>
                         <span class="small fw-medium">Dashboard</span>
                     </a>
@@ -125,8 +160,7 @@
 
                 <li>
                     <a href="{{ route('backoffice.profile.show') }}"
-                        class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                        data-bs-dismiss="offcanvas">
+                        class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                         <i class="bi bi-person-circle fs-5"></i>
                         <span class="small fw-medium">Profile</span>
                     </a>
@@ -142,8 +176,7 @@
 
                         <li>
                             <a href="{{ route('backoffice.admin-management.index') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                                data-bs-dismiss="offcanvas">
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-shield-lock fs-5"></i>
                                 <span class="small fw-medium">Admin Accounts</span>
                             </a>
@@ -151,13 +184,46 @@
 
                         <li>
                             <a href="{{ route('backoffice.user-management.index') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                                data-bs-dismiss="offcanvas">
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-people fs-5"></i>
                                 <span class="small fw-medium">User Accounts</span>
                             </a>
                         </li>
 
+                    </ul>
+                </li>
+
+                <li class="mt-3">
+                    <div class="small fw-bold text-uppercase text-body-secondary px-3 mb-2">
+                        Website Management
+                    </div>
+
+                    <ul class="nav flex-column gap-1">
+                        <li>
+                            <a href="{{ route('backoffice.cms.home') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
+                                <i class="bi bi-house-door fs-5"></i>
+                                <span class="small fw-medium">Home Page</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('backoffice.cms.about') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.about') ? 'active' : '' }}">
+                                <i class="bi bi-info-circle fs-5"></i>
+                                <span class="small fw-medium">About Page</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('backoffice.cms.contact') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.contact') ? 'active' : '' }}">
+                                <i class="bi bi-envelope fs-5"></i>
+                                <span class="small fw-medium">Contact Page</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
 
