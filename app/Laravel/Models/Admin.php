@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 
-class Admin extends Authenticatable
+class Admin extends Authenticatable implements JWTSubject
 {
     use SoftDeletes;
     /**
@@ -47,6 +47,18 @@ class Admin extends Authenticatable
      * @var array
      */
     protected $appends = [];
+
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims()
+    {
+        return [
+            'iss' => env('JWT_ISSUER'),
+        ];
+    }
 
     public function getDirectoryAttribute($value)
     {

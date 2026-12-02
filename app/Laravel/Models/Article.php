@@ -40,6 +40,11 @@ class Article extends Model{
      */
     protected $appends = [];
 
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_featured' => 'boolean',
+    ];
+
     public function getDirectoryAttribute($value){
         return str_replace(env("AWS_S3_URL"),env("AWS_S3_CDN"),$value);
     }

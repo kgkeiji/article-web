@@ -9,8 +9,8 @@
                     width="40" height="auto">
 
                 <div class="lh-sm">
-                    <div class="fw-bold">TheArticle CMS</div>
-                    <small class="text-body-secondary">Content Management</small>
+                    <div class="fw-bold">User Portal</div>
+                    <small class="text-body-secondary">TheArticle CMS</small>
                 </div>
             </div>
         </div>
@@ -32,42 +32,6 @@
                         <i class="bi bi-person-circle fs-5"></i>
                         <span class="small fw-medium">Profile</span>
                     </a>
-                </li>
-
-                {{-- WEBSITE MANAGEMENT --}}
-                <li class="nav-item mt-3">
-                    <div class="small fw-bold text-uppercase text-body-secondary px-3 mb-2">
-                        Website Management
-                    </div>
-
-                    <ul class="nav flex-column gap-1">
-                        <li>
-                            <a href="{{ route('portal.cms.home') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.home') ? 'active' : '' }}">
-                                <i class="bi bi-house-door fs-5"></i>
-                                <span class="small fw-medium">Home Page</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ route('portal.cms.about') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.about') ? 'active' : '' }}">
-                                <i class="bi bi-info-circle fs-5"></i>
-                                <span class="small fw-medium">About Page</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ route('portal.cms.contact') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.contact') ? 'active' : '' }}">
-                                <i class="bi bi-envelope fs-5"></i>
-                                <span class="small fw-medium">Contact Page</span>
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
                 {{-- CONTENT MANAGEMENT --}}
@@ -105,15 +69,15 @@
             <div class="d-flex align-items-center justify-content-between">
 
                 <div class="d-flex align-items-center gap-3">
-                    <img src="{{ asset('assets/images/logo-dark.png') }}" alt="TheArticle CMS Logo"
-                        class="sidebar-logo" width="40" height="auto">
+                    <img src="{{ asset('assets/images/logo-dark.png') }}" alt="TheArticle CMS Logo" class="sidebar-logo"
+                        width="40" height="auto">
 
                     <div class="lh-sm">
                         <div class="fw-bold" id="sidebarMobileLabel">
-                            TheArticle CMS
+                            User Portal
                         </div>
                         <small class="text-body-secondary">
-                            Content Management
+                            TheArticle CMS
                         </small>
                     </div>
                 </div>
@@ -146,44 +110,7 @@
                     </a>
                 </li>
 
-                {{-- WEBSITE MANAGEMENT --}}
-                <li class="mt-3">
-                    <div class="small fw-bold text-uppercase text-body-secondary px-3 mb-2">
-                        Website Management
-                    </div>
 
-                    <ul class="nav flex-column gap-1">
-                        <li>
-                            <a href="{{ route('portal.cms.home') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.home') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas">
-                                <i class="bi bi-house-door fs-5"></i>
-                                <span class="small fw-medium">Home Page</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ route('portal.cms.about') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.about') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas">
-                                <i class="bi bi-info-circle fs-5"></i>
-                                <span class="small fw-medium">About Page</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ route('portal.cms.contact') }}"
-                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.contact') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas">
-                                <i class="bi bi-envelope fs-5"></i>
-                                <span class="small fw-medium">Contact Page</span>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
 
                 {{-- CONTENT MANAGEMENT --}}
                 <li class="mt-3">

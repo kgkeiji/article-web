@@ -63,7 +63,7 @@
                         </ul>
                     </div>
                 @else
-                    <a href="{{ route('portal.auth.register') }}" class="btn btn-outline-primary">Sign Up</a>
+                    <a href="{{ route('portal.auth.login') }}" class="btn btn-outline-primary">Sign In</a>
                 @endauth
             </div>
         </div>

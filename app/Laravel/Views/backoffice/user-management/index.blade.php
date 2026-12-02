@@ -11,6 +11,10 @@
                         Manage and organize user accounts
                     </p>
                 </div>
+                <a href="{{ route('backoffice.user-management.create') }}" class="btn btn-primary">
+                    <i class="bi bi-person-plus me-1"></i>
+                    Create Account
+                </a>
             </div>
 
             <div class="card border-0 shadow-sm">
@@ -30,26 +34,26 @@
                             </thead>
                             <tbody>
                                 @forelse ($records as $record)
-                                    <tr>
+                                    <tr class="position-relative">
                                         <td class="px-3 py-3 fw-medium">
-                                            {{ $record->name }}
+                                            <a href="{{ route('backoffice.user-management.show', $record->id) }}"
+                                                class="link-body-emphasis text-decoration-none stretched-link">
+                                                {{ $record->name }}
+                                            </a>
                                         </td>
                                         <td class="py-3 text-body-secondary">
                                             {{ $record->email }}
                                         </td>
                                         <td class="py-3 text-end pe-3">
-                                            <div class="d-inline-flex gap-1">
-                                                <a href="{{ route('backoffice.user-management.show', $record->id) }}"
-                                                    class="btn btn-light border btn-sm" title="View Account">
-                                                    <i class="bi bi-eye"></i>
-                                                    <span class="d-none d-md-inline ms-1">View</span>
-                                                </a>
+                                            <div class="d-inline-flex gap-1 position-relative z-2">
+
                                                 <a href="{{ route('backoffice.user-management.edit', $record->id) }}"
                                                     class="btn btn-primary btn-sm" title="Edit Account">
                                                     <i class="bi bi-pencil-square"></i>
                                                     <span class="d-none d-md-inline ms-1">Edit</span>
                                                 </a>
-                                                <form action="{{ route('backoffice.user-management.delete', $record->id) }}"
+                                                <form
+                                                    action="{{ route('backoffice.user-management.delete', $record->id) }}"
                                                     method="GET" class="delete-form d-inline">
 
                                                     @csrf
@@ -58,7 +62,7 @@
                                                     <button type="submit" class="submit-btn btn btn-danger btn-sm"
                                                         title="Delete Account">
                                                         <i class="bi bi-trash"></i>
-                                                        <span class="d-none d-md-inline ms-1">Delete</spa n>
+                                                        <span class="d-none d-md-inline ms-1">Delete</span>
                                                     </button>
                                                 </form>
                                             </div>
