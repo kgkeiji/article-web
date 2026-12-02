@@ -11,10 +11,8 @@ Route::group([
 ], function () {
     Route::get('/', 'SettingController@health')->name('health');
 
-    // portal auth
-    Route::group(['namespace' => 'Portal'], function () {
-        include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
-    });
+    // auth
+    include_once app_path('Laravel/Routes/Api/User/Auth.php');
 
     // backoffice auth
     Route::group([
