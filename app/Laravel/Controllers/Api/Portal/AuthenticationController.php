@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Laravel\Controllers\Api;
+namespace App\Laravel\Controllers\Api\Portal;
 
 /*
  * Request Validator
  */
 
+use App\Laravel\Controllers\Controller;
 use App\Laravel\Models\User;
 use App\Laravel\Requests\Api\RegisterRequest;
 use App\Laravel\Requests\PageRequest;
