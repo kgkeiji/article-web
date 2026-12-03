@@ -46,7 +46,7 @@ class HomeController extends Controller
         ];
 
         $this->data['page_title'] = 'Backoffice Home Page';
-        $this->data['homeSections'] = Home::all()->keyBy('section');
+        $this->data['homeSections'] = Home::latestActiveBySection();
         return view('backoffice.cms.home', $this->data);
     }
 
@@ -58,13 +58,13 @@ class HomeController extends Controller
 
         try {
             foreach ($sections as $section) {
-                Home::updateOrCreate(
-                    ['section' => $section],
-                    [
-                        'title' => $request->input('title.' . $section),
-                        'content' => $request->input('answer.' . $section),
-                    ]
-                );
+                $record = Home::latestActiveForSection($section) ?? new Home([
+                    'section' => $section,
+                    'is_active' => true,
+                ]);
+                $record->title = $request->input('title.' . $section);
+                $record->content = $request->input('answer.' . $section);
+                $record->save();
             }
 
             DB::commit();

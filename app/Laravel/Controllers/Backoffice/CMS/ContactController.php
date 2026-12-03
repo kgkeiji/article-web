@@ -43,9 +43,7 @@ class ContactController extends Controller
     public function index(PageRequest $request)
     {
         $this->data['page_title'] = 'Backoffice Contact Page';
-        $this->data['contactSections'] = Contact::whereIn('section', array_keys($this->data['sections']))
-            ->get()
-            ->keyBy('section');
+        $this->data['contactSections'] = Contact::latestActiveBySection(array_keys($this->data['sections']));
 
         return view('backoffice.cms.contact', $this->data);
     }
@@ -56,13 +54,13 @@ class ContactController extends Controller
 
         DB::transaction(function () use ($sections, $request) {
             foreach ($sections as $section) {
-                Contact::updateOrCreate(
-                    ['section' => $section],
-                    [
-                        'title' => $section === 'closing' ? null : $request->input('title.' . $section),
-                        'content' => $request->input('answer.' . $section),
-                    ]
-                );
+                $record = Contact::latestActiveForSection($section) ?? new Contact([
+                    'section' => $section,
+                    'is_active' => true,
+                ]);
+                $record->title = $section === 'closing' ? null : $request->input('title.' . $section);
+                $record->content = $request->input('answer.' . $section);
+                $record->save();
             }
         });
 

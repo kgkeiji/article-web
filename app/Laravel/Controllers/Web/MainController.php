@@ -17,7 +17,7 @@ class MainController extends Controller
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Home Page';
-        $this->data['homeSections'] = Home::all()->keyBy('section');
+        $this->data['homeSections'] = Home::latestActiveBySection();
         return view('web.home', $this->data);
     }
 
@@ -25,7 +25,7 @@ class MainController extends Controller
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'About Page';
-        $this->data['aboutSections'] = About::all()->keyBy('section');
+        $this->data['aboutSections'] = About::latestActiveBySection();
 
         return view('web.about', $this->data);
     }
@@ -34,9 +34,7 @@ class MainController extends Controller
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Contact Page';
-        $this->data['contactSections'] = Contact::whereIn('section', ['conversation', 'help', 'closing'])
-            ->get()
-            ->keyBy('section');
+        $this->data['contactSections'] = Contact::latestActiveBySection(['conversation', 'help', 'closing']);
 
         return view('web.contact', $this->data);
     }

@@ -3,15 +3,13 @@
 namespace App\Laravel\Models\CMS;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 class About extends Model
 {
-    /**
-     * Enable soft delete in table
-     * @var boolean
-     */
-    protected $softDelete = true;
+    use HasActiveVersions;
+    use SoftDeletes;
 
     /**
      * The database table used by the model.
@@ -25,7 +23,7 @@ class About extends Model
      *
      * @var array
      */
-    protected $fillable = ['section', 'title', 'content'];
+    protected $fillable = ['section', 'title', 'content', 'is_active'];
 
     /**
      * The attributes excluded from the model's JSON form.

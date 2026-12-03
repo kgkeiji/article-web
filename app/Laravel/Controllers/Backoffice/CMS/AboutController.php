@@ -52,7 +52,7 @@ class AboutController extends Controller
     public function index(PageRequest $request)
     {
         $this->data['page_title'] = 'Backoffice About Page';
-        $this->data['aboutSections'] = About::all()->keyBy('section');
+        $this->data['aboutSections'] = About::latestActiveBySection();
 
         return view('backoffice.cms.about', $this->data);
     }
@@ -60,22 +60,22 @@ class AboutController extends Controller
     public function store(PageRequest $request)
     {
         DB::transaction(function () use ($request) {
-            About::updateOrCreate(
-                ['section' => 'heading'],
-                [
-                    'title' => $request->input('title.heading'),
-                    'content' => $request->input('answer.heading'),
-                ]
-            );
+            $heading = About::latestActiveForSection('heading') ?? new About([
+                'section' => 'heading',
+                'is_active' => true,
+            ]);
+            $heading->title = $request->input('title.heading');
+            $heading->content = $request->input('answer.heading');
+            $heading->save();
 
             foreach (['intro', 'body', 'mission'] as $section) {
-                About::updateOrCreate(
-                    ['section' => $section],
-                    ['content' => $request->input('answer.' . $section)]
-                );
+                $record = About::latestActiveForSection($section) ?? new About([
+                    'section' => $section,
+                    'is_active' => true,
+                ]);
+                $record->content = $request->input('answer.' . $section);
+                $record->save();
             }
-
-            About::whereIn('section', ['tagline', 'team_intro', 'story'])->delete();
         });
 
         session()->flash('notification-status', 'success');

@@ -10,6 +10,7 @@ Route::group([
     'middleware' => ['api'],
 ], function () {
     Route::get('/', 'SettingController@health')->name('health');
+    include_once app_path('Laravel/Routes/Api/CMS.php');
 
     // auth
     include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
@@ -24,6 +25,7 @@ Route::group([
         Route::group(['middleware' => 'api.auth:admin-api'], function () {
             include_once app_path('Laravel/Routes/Api/Backoffice/UserManagement.php');
             include_once app_path('Laravel/Routes/Api/Backoffice/AdminManagement.php');
+            include_once app_path('Laravel/Routes/Api/Backoffice/CMS.php');
         });
     });
 

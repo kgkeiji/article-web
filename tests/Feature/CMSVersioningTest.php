@@ -1,0 +1,138 @@
+<?php
+
+use App\Laravel\Controllers\Backoffice\CMS\HomeController as BackofficeHomeController;
+use App\Laravel\Controllers\Api\Backoffice\CMS\HomeController as ApiHomeController;
+use App\Laravel\Models\CMS\Home;
+use App\Laravel\Requests\PageRequest;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('public CMS API selects the newest active row by timestamp and id', function () {
+    $createdAt = now()->subMinute();
+
+    Home::create([
+        'section' => 'card_1',
+        'title' => 'Older version',
+        'content' => 'Older content',
+        'is_active' => true,
+        'created_at' => $createdAt,
+        'updated_at' => $createdAt,
+    ]);
+
+    Home::create([
+        'section' => 'card_1',
+        'title' => 'Newest version',
+        'content' => 'Newest content',
+        'is_active' => true,
+        'created_at' => $createdAt,
+        'updated_at' => $createdAt,
+    ]);
+
+    Home::create([
+        'section' => 'card_1',
+        'title' => 'Inactive version',
+        'content' => 'Inactive content',
+        'is_active' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->getJson('/api/cms/home')
+        ->assertOk()
+        ->assertJsonPath('data.card_1.title', 'Newest version');
+});
+
+test('backoffice edits the latest active row without changing older versions', function () {
+    $older = Home::create([
+        'section' => 'card_1',
+        'title' => 'Older version',
+        'content' => 'Keep this',
+        'is_active' => true,
+    ]);
+    $selected = Home::create([
+        'section' => 'card_1',
+        'title' => 'Selected version',
+        'content' => 'Before edit',
+        'is_active' => true,
+    ]);
+
+    $request = PageRequest::create('/admin/cms/home', 'POST', [
+        'title' => [
+            'card_1' => 'Updated selected version',
+            'card_2' => 'Card 2',
+            'card_3' => 'Card 3',
+            'card_4' => 'Card 4',
+        ],
+        'answer' => [
+            'card_1' => 'Updated content',
+            'card_2' => 'Content 2',
+            'card_3' => 'Content 3',
+            'card_4' => 'Content 4',
+        ],
+    ]);
+
+    (new BackofficeHomeController)->store($request);
+
+    expect($older->fresh()->title)->toBe('Older version')
+        ->and($older->fresh()->content)->toBe('Keep this')
+        ->and($selected->fresh()->title)->toBe('Updated selected version')
+        ->and($selected->fresh()->content)->toBe('Updated content')
+        ->and(Home::where('section', 'card_1')->count())->toBe(2);
+});
+
+test('API backoffice creates a new active version instead of updating an existing row', function () {
+    $older = Home::create([
+        'section' => 'card_1',
+        'title' => 'Existing version',
+        'content' => 'Existing content',
+        'is_active' => true,
+    ]);
+
+    $request = PageRequest::create('/api/admin/cms/home/create', 'POST', [
+        'section' => 'card_1',
+        'title' => 'New card 1',
+        'content' => 'New content 1',
+    ]);
+
+    $response = (new ApiHomeController)->store($request);
+
+    expect($response->getStatusCode())->toBe(201)
+        ->and(Home::where('section', 'card_1')->count())->toBe(2)
+        ->and($older->fresh()->title)->toBe('Existing version')
+        ->and(Home::latestActiveForSection('card_1')->title)->toBe('New card 1');
+});
+
+test('API CMS update creates a version and deleted records can be restored', function () {
+    $existing = Home::create([
+        'section' => 'card_1',
+        'title' => 'Existing version',
+        'content' => 'Existing content',
+        'is_active' => true,
+    ]);
+
+    $request = PageRequest::create('/api/admin/cms/home/edit/' . $existing->id, 'POST', [
+        'title' => 'Updated version',
+        'content' => 'Updated content',
+    ]);
+    $updatedResponse = (new ApiHomeController)->update($request, $existing->id);
+    $updatedId = $updatedResponse->getData()->data->id;
+
+    expect($updatedResponse->getStatusCode())->toBe(200)
+        ->and($existing->fresh()->title)->toBe('Existing version')
+        ->and(Home::latestActiveForSection('card_1')->title)->toBe('Updated version');
+
+    $deleteRequest = PageRequest::create('/api/admin/cms/home/delete/' . $updatedId, 'POST');
+    $deletedResponse = (new ApiHomeController)->destroy($deleteRequest, $updatedId);
+
+    expect($deletedResponse->getStatusCode())->toBe(200)
+        ->and(Home::find($updatedId))->toBeNull()
+        ->and(Home::withTrashed()->find($updatedId)->trashed())->toBeTrue()
+        ->and(Home::latestActiveForSection('card_1')->title)->toBe('Existing version');
+
+    $restoreRequest = PageRequest::create('/api/admin/cms/home/restore/' . $updatedId, 'POST');
+    $restoredResponse = (new ApiHomeController)->restore($restoreRequest, $updatedId);
+
+    expect($restoredResponse->getStatusCode())->toBe(200)
+        ->and(Home::find($updatedId))->not->toBeNull();
+});
