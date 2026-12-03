@@ -3,12 +3,9 @@
 namespace App\Laravel\Controllers\Backoffice;
 
 use App\Laravel\Requests\PageRequest;
-use App\Laravel\Models\Admin;
 use App\Laravel\Models\User;
-use App\Laravel\Requests\Backoffice\AdminAccountRequest;
-use App\Laravel\Requests\Backoffice\AccountUpdateRequest;
+use App\Laravel\Requests\Backoffice\UserManagementRequest;
 use Illuminate\Support\Facades\DB;
-// use DB;
 
 class UserManagementController extends Controller
 {
@@ -21,6 +18,9 @@ class UserManagementController extends Controller
     public function index(PageRequest $request)
     {
         $this->data['records'] = User::paginate(10);
+        $this->data['deleted_records'] = User::onlyTrashed()
+            ->orderBy('deleted_at', 'DESC')
+            ->paginate(10, ['*'], 'deleted_page');
 
         return view('backoffice.user-management.index', $this->data);
     }
@@ -38,7 +38,7 @@ class UserManagementController extends Controller
         return view('backoffice.user-management.show', $this->data);
     }
 
-    public function store(AdminAccountRequest $request)
+    public function store(UserManagementRequest $request)
     {
         DB::beginTransaction();
 
@@ -73,7 +73,7 @@ class UserManagementController extends Controller
     }
 
     // update portal users
-    public function update(AccountUpdateRequest $request, $id = null)
+    public function update(UserManagementRequest $request, $id = null)
     {
         DB::beginTransaction();
 
@@ -81,7 +81,9 @@ class UserManagementController extends Controller
             $user = User::find($id);
             $user->name = strtoupper($request->input('name'));
             $user->email = strtolower($request->input('email'));
-            $user->password = bcrypt($request->input('password'));
+            if ($request->filled('password')) {
+                $user->password = bcrypt($request->input('password'));
+            }
             $user->save();
 
             DB::commit();
@@ -104,6 +106,16 @@ class UserManagementController extends Controller
 
         session()->flash('notification-status', "success");
         session()->flash('notification-msg', "User account successfully deleted.");
+        return redirect()->route('backoffice.user-management.index');
+    }
+
+    public function restore(PageRequest $request, $id = null)
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
+        $user->restore();
+
+        session()->flash('notification-status', "success");
+        session()->flash('notification-msg', "User account successfully restored.");
         return redirect()->route('backoffice.user-management.index');
     }
 }

@@ -11,6 +11,7 @@ Route::group(['prefix' => 'user-management', 'as' => 'user-management.'], functi
     Route::post('edit/{id}', ['as' => 'update', 'uses' => 'UserManagementController@update']);
 
     Route::get('delete/{id}', ['as' => 'delete', 'uses' => 'UserManagementController@delete']);
+    Route::post('restore/{id}', ['as' => 'restore', 'uses' => 'UserManagementController@restore']);
 
     Route::get('show/{id}', ['as' => 'show', 'uses' => 'UserManagementController@show']);
 });

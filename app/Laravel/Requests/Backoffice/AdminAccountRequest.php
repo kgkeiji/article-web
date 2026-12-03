@@ -3,6 +3,7 @@
 namespace App\Laravel\Requests\Backoffice;
 
 use App\Laravel\Requests\RequestManager;
+use Illuminate\Validation\Rule;
 
 class AdminAccountRequest extends RequestManager
 {
@@ -10,7 +11,7 @@ class AdminAccountRequest extends RequestManager
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'email' => "required|email|unique:admin,email,",
+            'email' => ['required', 'email', Rule::unique('admin', 'email')],
             'password' => 'required|string|min:8|confirmed',
         ];
 

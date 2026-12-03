@@ -99,6 +99,67 @@
                 @endif
             </div>
 
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-body-tertiary text-body-secondary fw-medium py-3 px-3">
+                    <i class="bi bi-person-x me-2"></i>Deleted User Accounts
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="px-3 py-3">Name</th>
+                                    <th scope="col" class="py-3">Email Address</th>
+                                    <th scope="col" class="py-3">Deleted At</th>
+                                    <th scope="col" class="py-3 text-end pe-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($deleted_records as $record)
+                                    <tr>
+                                        <td class="px-3 py-3 fw-medium">{{ $record->name }}</td>
+                                        <td class="py-3 text-body-secondary">{{ $record->email }}</td>
+                                        <td class="py-3 text-body-secondary">{{ $record->deleted_at->format('M j, Y') }}</td>
+                                        <td class="py-3 text-end pe-3">
+                                            <form action="{{ route('backoffice.user-management.restore', $record->id) }}"
+                                                method="POST" class="restore-form d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-success btn-sm" title="Restore Account">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    <span class="d-none d-md-inline ms-1">Restore</span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-body-secondary">
+                                            No deleted accounts.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @if ($deleted_records instanceof \Illuminate\Pagination\AbstractPaginator && $deleted_records->hasPages())
+                    <div class="card-footer bg-body-tertiary border-top py-3 px-3">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                            <small class="text-body-secondary">
+                                Showing <span class="fw-medium">{{ $deleted_records->firstItem() }}</span>
+                                to <span class="fw-medium">{{ $deleted_records->lastItem() }}</span>
+                                of <span class="fw-medium">{{ $deleted_records->total() }}</span> deleted accounts
+                            </small>
+                            <nav aria-label="Deleted account pagination">
+                                {{ $deleted_records->onEachSide(1)->links('pagination::bootstrap-5') }}
+                            </nav>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
         </main>
     </div>
 @endsection
@@ -131,6 +192,30 @@
                             text: "Account has been deleted.",
                             icon: "success"
                         });
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.restore-form').forEach((form) => {
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                Swal.fire({
+                    title: "Restore Account?",
+                    text: "This account will be active again.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, restore it!",
+                    cancelButtonText: "Cancel",
+                    buttonsStyling: false,
+                    customClass: {
+                        confirmButton: 'btn btn-success me-2',
+                        cancelButton: 'btn btn-secondary'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
                     }
                 });
             });
