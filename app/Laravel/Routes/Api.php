@@ -13,13 +13,14 @@ Route::group([
 
     // auth
     include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
-    // Route::group([
-    //     'as' => 'admin.',
-    //     'namespace' => 'Backoffice',
-    //     'prefix' => 'admin',
-    // ], function () {
-    include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
-    // });
+    // auth admin
+    Route::group([
+        'as' => 'admin.',
+        'namespace' => 'Backoffice',
+        'prefix' => 'admin',
+    ], function () {
+        include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
+    });
 
     // profile
     Route::group(['middleware' => 'api.auth'], function () {
