@@ -17,7 +17,10 @@
 
             @foreach ($sections as $section => $details)
                 @php
-                    $aboutSection = $aboutSections->get($section);
+                    $titleSection = isset($details['title_section'])
+                        ? $aboutSections->get($details['title_section'])
+                        : null;
+                    $contentSection = $aboutSections->get($details['content_section']);
                 @endphp
 
                 <div class="card shadow-sm border-0 mb-4">
@@ -35,20 +38,22 @@
                     </div>
 
                     <div class="card-body p-4">
-                        <div class="mb-4">
-                            <label for="title-{{ $section }}" class="form-label fw-semibold">
-                                Section Title
-                                <span class="text-danger">*</span>
-                            </label>
-                            <input type="text"
-                                class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
-                                name="title[{{ $section }}]" id="title-{{ $section }}"
-                                placeholder="Enter {{ strtolower($details['label']) }} title"
-                                value="{{ old('title.' . $section, $aboutSection->title ?? $details['title']) }}">
-                            @error('title.' . $section)
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        @if (isset($details['title_section']))
+                            <div class="mb-4">
+                                <label for="title-{{ $section }}" class="form-label fw-semibold">
+                                    Section Title
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                    class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
+                                    name="title[{{ $section }}]" id="title-{{ $section }}"
+                                    placeholder="Enter {{ strtolower($details['label']) }} title"
+                                    value="{{ old('title.' . $section, $titleSection->title ?? $details['title']) }}">
+                                @error('title.' . $section)
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
 
                         <div>
                             <label for="answer-{{ $section }}" class="form-label fw-semibold">
@@ -57,7 +62,7 @@
                             </label>
                             <textarea class="form-control editor @error('answer.' . $section) is-invalid @enderror"
                                 name="answer[{{ $section }}]" id="answer-{{ $section }}" rows="6"
-                                placeholder="Write your {{ strtolower($details['label']) }} content here...">{{ old('answer.' . $section, $aboutSection->content ?? $details['content']) }}</textarea>
+                                placeholder="Write your {{ strtolower($details['label']) }} content here...">{{ old('answer.' . $section, $contentSection->content ?? $details['content']) }}</textarea>
                             @error('answer.' . $section)
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
