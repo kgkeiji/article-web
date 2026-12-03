@@ -20,9 +20,14 @@ Route::group([
         'prefix' => 'admin',
     ], function () {
         include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
+
+        Route::group(['middleware' => 'api.auth:admin-api'], function () {
+            include_once app_path('Laravel/Routes/Api/Backoffice/UserManagement.php');
+            include_once app_path('Laravel/Routes/Api/Backoffice/AdminManagement.php');
+        });
     });
 
-    // profile
+    // user
     Route::group(['middleware' => 'api.auth'], function () {
         Route::group(['prefix' => 'profile', 'as' => 'profile.'], function () {
             Route::post('info', ['as' => 'info', 'uses' => 'ProfileController@show']);
