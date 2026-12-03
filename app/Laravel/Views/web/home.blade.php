@@ -51,9 +51,9 @@
                     <img src="{{ 'assets/images/1 content creation.png' }}" class="card-img-top w-50 h-auto opacity-75"
                         alt="Content Creation">
                     <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('content_creation')->title ?? 'Content Creation' }}
+                        <h5 class="card-title">{{ $homeSections->get('card_1')->title ?? 'Content Creation' }}
                         </h5>
-                        <p class="card-text">{!! $homeSections->get('content_creation')->content ??
+                        <p class="card-text">{!! $homeSections->get('card_1')->content ??
                             'Create, edit, and publish articles effortlessly with an organized content management system.' !!}</p>
                     </div>
                 </div>
@@ -63,9 +63,9 @@
                     <img src="{{ 'assets/images/2 fresh experience.png' }}" class="card-img-top w-50 h-auto opacity-75"
                         alt="Fresh Experience">
                     <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('fresh_experience')->title ?? 'Fresh Experience' }}
+                        <h5 class="card-title">{{ $homeSections->get('card_2')->title ?? 'Fresh Experience' }}
                         </h5>
-                        <p class="card-text">{!! $homeSections->get('fresh_experience')->content ??
+                        <p class="card-text">{!! $homeSections->get('card_2')->content ??
                             'Keep your website engaging with regularly updated articles and fresh content.' !!}</p>
                     </div>
                 </div>
@@ -75,8 +75,8 @@
                     <img src="{{ 'assets/images/3 great community.png' }}" class="card-img-top w-50 h-auto opacity-75"
                         alt="Great Community">
                     <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('great_community')->title ?? 'Great Community' }}</h5>
-                        <p class="card-text">{!! $homeSections->get('great_community')->content ??
+                        <h5 class="card-title">{{ $homeSections->get('card_3')->title ?? 'Great Community' }}</h5>
+                        <p class="card-text">{!! $homeSections->get('card_3')->content ??
                             'Build stronger connections with your audience through informative and engaging articles.' !!}</p>
                     </div>
                 </div>
@@ -86,8 +86,8 @@
                     <img src="{{ 'assets/images/4 modern design.png' }}" class="card-img-top w-50 h-auto opacity-75"
                         alt="Modern Design">
                     <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('modern_design')->title ?? 'Modern Design' }}</h5>
-                        <p class="card-text">{!! $homeSections->get('modern_design')->content ??
+                        <h5 class="card-title">{{ $homeSections->get('card_4')->title ?? 'Modern Design' }}</h5>
+                        <p class="card-text">{!! $homeSections->get('card_4')->content ??
                             'Enjoy a clean, user-friendly, and responsive interface designed for seamless content management' !!}</p>
                     </div>
                 </div>
