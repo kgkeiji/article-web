@@ -81,9 +81,6 @@ class UserManagementController extends Controller
             $user = User::find($id);
             $user->name = strtoupper($request->input('name'));
             $user->email = strtolower($request->input('email'));
-            if ($request->filled('password')) {
-                $user->password = bcrypt($request->input('password'));
-            }
             $user->save();
 
             DB::commit();

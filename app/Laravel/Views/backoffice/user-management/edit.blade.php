@@ -7,7 +7,7 @@
             <div class="mb-4">
                 <h2 class="h3 fw-medium mb-1">Edit Account</h2>
                 <p class="text-primary mb-0">
-                    Update the user's personal information and account credentials.
+                    Update the user's personal information.
                 </p>
             </div>
 
@@ -52,34 +52,6 @@
 
                                 </div>
 
-                                <hr class="my-4 text-body-secondary opacity-25">
-
-                                <div class="row g-3">
-
-                                    <div class="col-12">
-                                        <label for="password" class="form-label fw-semibold">
-                                            New Password
-                                        </label>
-                                        <input type="password" class="form-control" id="password" name="password"
-                                            placeholder="Enter a new password">
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label for="password_confirmation" class="form-label fw-semibold">
-                                            Confirm New Password
-                                        </label>
-                                        <input type="password" class="form-control" id="password_confirmation"
-                                            name="password_confirmation" placeholder="Confirm new password">
-                                        @if ($errors->first('password'))
-                                            <div class="text-left">
-                                                <small class="text-danger">
-                                                    {{ $errors->first('password') }}
-                                                </small>
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                </div>
                             </div>
 
                             <div class="card-footer bg-white border-top p-3 p-md-4">

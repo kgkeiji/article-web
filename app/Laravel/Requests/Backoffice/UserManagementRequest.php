@@ -17,10 +17,11 @@ class UserManagementRequest extends RequestManager
         $rules = [
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', $emailRule],
-            'password' => $this->route()->getActionMethod() === 'store'
-                ? 'required|string|min:8|confirmed'
-                : 'nullable|string|min:8|confirmed',
         ];
+
+        if ($this->route()->getActionMethod() === 'store') {
+            $rules['password'] = 'required|string|min:8|confirmed';
+        }
 
         return $rules;
     }

@@ -3,8 +3,8 @@
 namespace App\Laravel\Controllers\Backoffice;
 
 use App\Laravel\Models\Admin;
-use App\Laravel\Requests\Backoffice\AccountUpdateRequest;
 use App\Laravel\Requests\Backoffice\AdminAccountRequest;
+use App\Laravel\Requests\Backoffice\AdminManagementUpdateRequest;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -71,7 +71,7 @@ class AdminManagementController extends Controller
         return view('backoffice.admin-management.edit', $this->data);
     }
 
-    public function update(AccountUpdateRequest $request, $id = null)
+    public function update(AdminManagementUpdateRequest $request, $id = null)
     {
         $admin = Admin::findOrFail($id);
         DB::beginTransaction();
@@ -79,9 +79,6 @@ class AdminManagementController extends Controller
         try {
             $admin->name = strtoupper($request->input('name'));
             $admin->email = strtolower($request->input('email'));
-            if ($request->filled('password')) {
-                $admin->password = bcrypt($request->input('password'));
-            }
             $admin->save();
 
             DB::commit();
