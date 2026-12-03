@@ -1,93 +1,130 @@
 @extends('web._layouts.main')
 
 @section('content')
-    <main class="flex-fill d-flex align-items-center justify-content-center">
+    <main class="flex-fill">
         <div class="container py-5">
             <h1 class="display-4 fw-bold mb-3 text-center">Articles</h1>
             <p class="lead text-primary mb-4 text-center">
                 Explore stories, ideas, and perspectives worth sharing.
             </p>
 
-            <div class="list-group gap-2">
-                @forelse ($articles as $article)
-                    <a href="{{ route('web.article', $article->id) }}"
-                        class="list-group-item list-group-item-action d-flex w-100 shadow-sm">
-                        <div class="article-list w-100 d-flex flex-column flex-md-row">
-                            {{-- start of article image --}}
-                            @if ($article->filename && $article->directory)
-                                <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
-                                    alt="{{ $article->name }}" class="mx-auto me-md-3 img-fluid" style="object-fit: cover;">
+            @if ($featuredArticles->isNotEmpty())
+                <section class="mb-5" aria-labelledby="featured-articles-heading">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="featured-heading-mark" aria-hidden="true"></span>
+                        <h2 class="h3 fw-bold mb-0" id="featured-articles-heading">Featured Articles</h2>
+                    </div>
+
+                    <div id="featuredArticlesCarousel" class="carousel slide featured-carousel"
+                        @if ($featuredArticles->count() > 1) data-bs-ride="carousel" data-bs-interval="7000" @endif>
+                        <div class="carousel-inner rounded-4">
+                            @foreach ($featuredArticles as $article)
+                                <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                    <a href="{{ route('web.article', $article->id) }}"
+                                        class="featured-card d-flex flex-column flex-md-row text-decoration-none">
+                                        @if ($article->filename && $article->directory)
+                                            <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
+                                                alt="{{ $article->name }}" class="featured-card-image">
+                                        @else
+                                            <img src="{{ asset('assets/images/diorama.png') }}"
+                                                alt="Creative digital landscape" class="featured-card-image">
+                                        @endif
+                                        <div class="featured-card-content d-flex flex-column justify-content-center">
+                                            <span class="badge rounded-pill text-bg-primary align-self-start mb-3">
+                                                Featured
+                                            </span>
+                                            <h3 class="display-6 fw-bold mb-3">{{ $article->name }}</h3>
+                                            <p class="text-body-secondary mb-4">
+                                                {{ Str::limit(strip_tags($article->description), 220) }}
+                                            </p>
+                                            <div class="d-flex flex-wrap align-items-center gap-3 text-body-secondary">
+                                                @if ($article->user)
+                                                    <span>By {{ $article->user->name }}</span>
+                                                @endif
+                                                <span>{{ $article->created_at->diffForHumans() }}</span>
+                                                <span class="fw-semibold text-primary">Read article <span
+                                                        aria-hidden="true">&rarr;</span></span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if ($featuredArticles->count() > 1)
+                            <div class="carousel-indicators position-static mb-0 mt-3">
+                                @foreach ($featuredArticles as $article)
+                                    <button type="button" data-bs-target="#featuredArticlesCarousel"
+                                        data-bs-slide-to="{{ $loop->index }}"
+                                        class="{{ $loop->first ? 'active' : '' }}"
+                                        @if ($loop->first) aria-current="true" @endif
+                                        aria-label="Show featured article {{ $loop->iteration }}"></button>
+                                @endforeach
+                            </div>
+                            <button class="carousel-control-prev" type="button"
+                                data-bs-target="#featuredArticlesCarousel" data-bs-slide="prev"
+                                aria-label="Previous featured article">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button"
+                                data-bs-target="#featuredArticlesCarousel" data-bs-slide="next"
+                                aria-label="Next featured article">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            </button>
+                        @endif
+                    </div>
+                </section>
+            @endif
+
+            <section aria-labelledby="all-articles-heading">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+                    <div>
+                        <h2 class="h3 fw-bold mb-1" id="all-articles-heading">All Articles</h2>
+                        <p class="text-body-secondary mb-0">
+                            @if ($articles->total() > 0)
+                                Showing {{ $articles->firstItem() }}–{{ $articles->lastItem() }} of
+                                {{ $articles->total() }} articles
                             @else
-                                <img src="{{ asset('assets/images/diorama.png') }}" alt="Creative digital landscape"
-                                    class="mx-auto me-md-3 img-fluid" style="object-fit: cover;">
+                                Browse published stories and ideas.
                             @endif
-
-                            <div class="w-100">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h5 class="mb-1">{{ $article->name }}</h5>
-                                    <small class="text-body-secondary">{{ $article->created_at->diffForHumans() }}</small>
-                                </div>
-                                <p class="mb-1">
-                                    {{ Str::limit(strip_tags($article->description), 180) }}</p>
-                            </div>
+                        </p>
+                    </div>
+                    <nav class="article-filters" aria-label="Filter articles">
+                        <div class="btn-group" role="group">
+                            @foreach (['all' => 'All', 'featured' => 'Featured', 'recent' => 'Recent'] as $filter => $label)
+                                <a href="{{ route('web.articles', $filter === 'all' ? [] : ['filter' => $filter]) }}"
+                                    class="btn {{ $articleFilter === $filter ? 'btn-primary' : 'btn-outline-primary' }}"
+                                    @if ($articleFilter === $filter) aria-current="page" @endif>
+                                    {{ $label }}
+                                </a>
+                            @endforeach
                         </div>
-                    </a>
-                @empty
-                    <a href="{{ route('web.article') }}"
-                        class="list-group-item list-group-item-action d-flex w-100 shadow-sm">
-                        <div class="article-list w-100 d-flex flex-column flex-md-row">
-                            <img src="{{ asset('assets/images/diorama.png') }}" alt="Creative digital landscape"
-                                class="mx-auto me-md-3 img-fluid" style="object-fit: cover;">
+                    </nav>
+                </div>
 
-                            <div class="w-100">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h5 class="mb-1">The Art of Building Creative Worlds</h5>
-                                    <small class="text-body-secondary">1 day ago</small>
-                                </div>
-                                <p class="mb-1">Discover how creativity, imagination, and thoughtful design come together
-                                    to create extraordinary digital worlds.</p>
-                                <small class="text-body-secondary">Creativity · 5 min read</small>
-                            </div>
+                @if ($articles->isNotEmpty())
+                    <div class="list-group gap-3" id="article-results">
+                        @foreach ($articles as $article)
+                            @include('web._components.article-card', ['article' => $article])
+                        @endforeach
+                    </div>
+
+                    @if ($articles->hasPages())
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-4">
+                            <small class="text-body-secondary">
+                                Page {{ $articles->currentPage() }} of {{ $articles->lastPage() }}
+                            </small>
+                            <nav aria-label="Article pagination">
+                                {{ $articles->onEachSide(1)->links('pagination::bootstrap-5') }}
+                            </nav>
                         </div>
-                    </a>
-
-                    <a href="{{ route('web.article') }}"
-                        class="list-group-item list-group-item-action d-flex w-100 shadow-sm">
-                        <div class="article-list w-100 d-flex flex-column flex-md-row">
-                            <img src="{{ asset('assets/images/diorama.png') }}" alt="Digital world landscape"
-                                class="mx-auto me-md-3 img-fluid" style="object-fit: cover;">
-
-                            <div class="w-100">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h5 class="mb-1">Exploring the Endless Possibilities of Digital Creativity</h5>
-                                    <small class="text-body-secondary">3 days ago</small>
-                                </div>
-                                <p class="mb-1">From simple concepts to detailed creations, explore how digital tools are
-                                    changing the way people express their ideas.</p>
-                                <small class="text-body-secondary">Technology · 7 min read</small>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="{{ route('web.article') }}"
-                        class="list-group-item list-group-item-action d-flex w-100 shadow-sm">
-                        <div class="article-list w-100 d-flex flex-column flex-md-row">
-                            <img src="{{ asset('assets/images/diorama.png') }}" alt="Creative virtual environment"
-                                class="mx-auto me-md-3 img-fluid" style="object-fit: cover;">
-
-                            <div class="w-100">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h5 class="mb-1">Why Sharing Ideas Makes a Difference</h5>
-                                    <small class="text-body-secondary">5 days ago</small>
-                                </div>
-                                <p class="mb-1">Every great idea starts somewhere. Learn why sharing knowledge and
-                                    experiences can inspire others and build stronger communities.</p>
-                                <small class="text-body-secondary">Community · 4 min read</small>
-                            </div>
-                        </div>
-                    </a>
-                @endforelse
-            </div>
+                    @endif
+                @elseif ($articles->total() === 0 && $articleFilter === 'all')
+                    <p class="text-center text-body-secondary py-4">No published articles yet.</p>
+                @else
+                    <p class="text-center text-body-secondary py-4">No articles found for this filter.</p>
+                @endif
+            </section>
         </div>
     </main>
 @endsection
@@ -98,11 +135,112 @@
             background: #FAFAFA;
         }
 
-        @media (min-width: 768px) {
+        .featured-heading-mark {
+            width: 4px;
+            height: 1.75rem;
+            border-radius: 1rem;
+            background: var(--bs-primary);
+        }
 
-            .article-list img {
-                width: 100px !important;
-                height: 100px !important;
+        .featured-carousel {
+            position: relative;
+        }
+
+        .featured-card {
+            min-height: 360px;
+            overflow: hidden;
+            color: inherit;
+            background: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 1rem;
+            box-shadow: 0 1rem 2.5rem rgba(33, 37, 41, .08);
+        }
+
+        .featured-card:hover h3 {
+            color: var(--bs-primary);
+        }
+
+        .featured-card-image {
+            width: 100%;
+            min-height: 240px;
+            object-fit: cover;
+        }
+
+        .featured-card-content {
+            flex: 1;
+            padding: clamp(1.5rem, 4vw, 3.5rem);
+        }
+
+        .featured-carousel .carousel-control-prev,
+        .featured-carousel .carousel-control-next {
+            top: 50%;
+            bottom: auto;
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            background: rgba(33, 37, 41, .72);
+            transform: translateY(-50%);
+        }
+
+        .featured-carousel .carousel-control-prev {
+            left: .75rem;
+        }
+
+        .featured-carousel .carousel-control-next {
+            right: .75rem;
+        }
+
+        .featured-carousel .carousel-indicators button {
+            width: .65rem;
+            height: .65rem;
+            border: 0;
+            border-radius: 50%;
+            background-color: var(--bs-primary);
+        }
+
+        .article-card-image {
+            width: 112px;
+            height: 112px;
+            flex: 0 0 112px;
+            object-fit: cover;
+            border-radius: .75rem;
+        }
+
+        .article-card {
+            color: inherit;
+            border: 1px solid var(--bs-border-color);
+            border-radius: .875rem !important;
+            padding: 1rem;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .article-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 .75rem 1.75rem rgba(33, 37, 41, .12) !important;
+        }
+
+        @media (min-width: 768px) {
+            .featured-card-image {
+                width: 44%;
+                min-height: 360px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .article-card-image {
+                width: 100%;
+                height: 180px;
+                flex-basis: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .article-card {
+                transition: none;
+            }
+
+            .article-card:hover {
+                transform: none;
             }
         }
     </style>

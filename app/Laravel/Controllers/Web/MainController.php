@@ -43,9 +43,23 @@ class MainController extends Controller
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Articles Page';
-        $this->data['articles'] = auth('user')->check()
-            ? Article::where('user_id', auth('user')->id())->latest()->get()
-            : collect();
+        $filter = $request->validate([
+            'filter' => ['sometimes', 'in:all,featured,recent'],
+        ])['filter'] ?? 'all';
+
+        $articles = Article::with('user')
+            ->where('is_active', true)
+            ->when($filter === 'featured', fn ($query) => $query->where('is_featured', true))
+            ->when($filter === 'recent', fn ($query) => $query->where('is_featured', false))
+            ->latest();
+
+        $this->data['articles'] = $articles->paginate(10)->withQueryString();
+        $this->data['featuredArticles'] = Article::with('user')
+            ->where('is_active', true)
+            ->where('is_featured', true)
+            ->latest()
+            ->get();
+        $this->data['articleFilter'] = $filter;
 
         return view('web.articles', $this->data);
     }
@@ -57,8 +71,9 @@ class MainController extends Controller
         $this->data['article'] = null;
 
         if ($id !== null) {
-            abort_unless(auth('user')->check(), 404);
-            $this->data['article'] = Article::where('user_id', auth('user')->id())->findOrFail($id);
+            $this->data['article'] = Article::with('user')
+                ->where('is_active', true)
+                ->findOrFail($id);
         }
 
         return view('web.article', $this->data);
