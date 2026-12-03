@@ -13,6 +13,13 @@
                 </div>
 
                 <div class="row g-5">
+                    @if (session('notification-status') === 'success')
+                        <div class="col-12">
+                            <div class="alert alert-success mb-0" role="status">
+                                {{ session('notification-msg') }}
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Contact Information -->
                     <div class="col-12 col-md-5">
@@ -37,14 +44,19 @@
 
                     <!-- Contact Form -->
                     <div class="col-12 col-md-7">
-                        <form class="row g-3">
+                        <form action="{{ route('web.contact.store') }}" method="POST" class="row g-3">
+                            @csrf
 
                             <div class="col-12 col-md-6">
                                 <label for="name" class="form-label fw-semibold">
                                     Full Name
                                 </label>
                                 <input type="text" class="form-control form-control-lg" id="name" name="name"
-                                    placeholder="Enter your name" autocomplete="name" required>
+                                    placeholder="Enter your name" autocomplete="name" value="{{ old('name') }}"
+                                    @class(['is-invalid' => $errors->has('name')]) required>
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-12 col-md-6">
@@ -52,7 +64,11 @@
                                     Email Address
                                 </label>
                                 <input type="email" class="form-control form-control-lg" id="email" name="email"
-                                    placeholder="name@example.com" autocomplete="email" required>
+                                    placeholder="name@example.com" autocomplete="email" value="{{ old('email') }}"
+                                    @class(['is-invalid' => $errors->has('email')]) required>
+                                @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-12">
@@ -60,15 +76,22 @@
                                     Subject
                                 </label>
                                 <input type="text" class="form-control form-control-lg" id="subject" name="subject"
-                                    placeholder="What is your message about?" required>
+                                    placeholder="What is your message about?" value="{{ old('subject') }}"
+                                    @class(['is-invalid' => $errors->has('subject')]) required>
+                                @error('subject')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-12">
                                 <label for="message" class="form-label fw-semibold">
                                     Your Message
                                 </label>
-                                <textarea class="form-control" id="message" name="message" rows="6" placeholder="Write your message here..."
-                                    required></textarea>
+                                <textarea class="form-control @error('message') is-invalid @enderror" id="message" name="message"
+                                    rows="6" placeholder="Write your message here..." required>{{ old('message') }}</textarea>
+                                @error('message')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-12 d-flex justify-content-end">

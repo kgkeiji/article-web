@@ -6,7 +6,9 @@ use App\Laravel\Models\CMS\About;
 use App\Laravel\Models\CMS\Contact;
 use App\Laravel\Models\CMS\Home;
 use App\Laravel\Models\Article;
+use App\Laravel\Models\ContactMessage;
 use App\Laravel\Requests\PageRequest;
+use Illuminate\Http\Request;
 
 class MainController extends Controller
 {
@@ -37,6 +39,22 @@ class MainController extends Controller
         $this->data['contactSections'] = Contact::latestActiveBySection(['conversation', 'help', 'closing']);
 
         return view('web.contact', $this->data);
+    }
+
+    public function submitContact(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'subject' => ['required', 'string', 'max:255'],
+            'message' => ['required', 'string'],
+        ]);
+
+        ContactMessage::create($validated);
+
+        return redirect()->route('web.contact')
+            ->with('notification-status', 'success')
+            ->with('notification-msg', 'Your message has been sent.');
     }
 
     public function articles(PageRequest $request)

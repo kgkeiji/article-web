@@ -83,6 +83,14 @@
                             </a>
                         </li>
                         <li>
+                            <a href="{{ route('backoffice.cms.messages') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.messages') ? 'active' : '' }}">
+                                <i class="bi bi-envelope fs-5"></i>
+                                <span class="small fw-medium">Messages</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ route('backoffice.cms.home') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.home') ? 'active' : '' }}">
@@ -212,6 +220,14 @@
                                 {{ request()->routeIs('backoffice.cms.articles*') ? 'active' : '' }}">
                                 <i class="bi bi-newspaper fs-5"></i>
                                 <span class="small fw-medium">Articles</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('backoffice.cms.messages') }}"
+                                class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
+                                {{ request()->routeIs('backoffice.cms.messages') ? 'active' : '' }}">
+                                <i class="bi bi-envelope fs-5"></i>
+                                <span class="small fw-medium">Messages</span>
                             </a>
                         </li>
                         <li>
