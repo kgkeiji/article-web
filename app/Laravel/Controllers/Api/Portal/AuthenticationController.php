@@ -37,35 +37,35 @@ class AuthenticationController extends Controller
         $this->response_code = 400;
     }
 
-    public function register(RegisterRequest $request, $format = NULL)
-    {
+    // public function register(RegisterRequest $request, $format = NULL)
+    // {
 
-        DB::beginTransaction();
-        try {
+    //     DB::beginTransaction();
+    //     try {
 
-            $user = new User();
-            $user->name = strtoupper($request->input('name'));
-            $user->email = strtolower($request->input('email'));
-            $user->password = bcrypt($request->input('password'));
-            $user->save();
+    //         $user = new User();
+    //         $user->name = strtoupper($request->input('name'));
+    //         $user->email = strtolower($request->input('email'));
+    //         $user->password = bcrypt($request->input('password'));
+    //         $user->save();
 
-            DB::commit();
+    //         DB::commit();
 
-            $this->response['status'] = TRUE;
-            $this->response['status_code'] = "REGISTERED";
-            $this->response['msg'] = "Successfully registered.";
-            $this->response_code = 201;
-        } catch (\Exception $e) {
-            DB::rollback();
-            $this->response['status'] = FALSE;
-            $this->response['status_code'] = "SERVER_ERROR";
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
-            $this->response_code = 500;
-        }
+    //         $this->response['status'] = TRUE;
+    //         $this->response['status_code'] = "REGISTERED";
+    //         $this->response['msg'] = "Successfully registered.";
+    //         $this->response_code = 201;
+    //     } catch (\Exception $e) {
+    //         DB::rollback();
+    //         $this->response['status'] = FALSE;
+    //         $this->response['status_code'] = "SERVER_ERROR";
+    //         $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+    //         $this->response_code = 500;
+    //     }
 
-        callback:
-        return response()->json($this->api_response($this->response), $this->response_code);
-    }
+    //     callback:
+    //     return response()->json($this->api_response($this->response), $this->response_code);
+    // }
 
     public function login(PageRequest $request)
     {

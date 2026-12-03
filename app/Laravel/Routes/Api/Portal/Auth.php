@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => "auth", 'as' => 'auth.'], function () {
-    Route::post('register', ['as' => 'register', 'uses' => 'Portal\AuthenticationController@register']);
     Route::post('login', ['as' => 'login', 'uses' => 'Portal\AuthenticationController@login']);
 });
 
