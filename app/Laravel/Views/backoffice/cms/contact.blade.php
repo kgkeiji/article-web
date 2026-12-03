@@ -35,20 +35,22 @@
                     </div>
 
                     <div class="card-body p-4">
-                        <div class="mb-4">
-                            <label for="title-{{ $section }}" class="form-label fw-semibold">
-                                Section Title
-                                <span class="text-danger">*</span>
-                            </label>
-                            <input type="text"
-                                class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
-                                name="title[{{ $section }}]" id="title-{{ $section }}"
-                                placeholder="Enter {{ strtolower($details['label']) }} title"
-                                value="{{ old('title.' . $section, $contactSection->title ?? $details['title']) }}">
-                            @error('title.' . $section)
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        @if ($section !== 'closing')
+                            <div class="mb-4">
+                                <label for="title-{{ $section }}" class="form-label fw-semibold">
+                                    Section Title
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                    class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
+                                    name="title[{{ $section }}]" id="title-{{ $section }}"
+                                    placeholder="Enter {{ strtolower($details['label']) }} title"
+                                    value="{{ old('title.' . $section, $contactSection->title ?? $details['title']) }}">
+                                @error('title.' . $section)
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
 
                         <div>
                             <label for="answer-{{ $section }}" class="form-label fw-semibold">

@@ -34,7 +34,9 @@ class MainController extends Controller
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Contact Page';
-        $this->data['contactSections'] = Contact::all()->keyBy('section');
+        $this->data['contactSections'] = Contact::whereIn('section', ['conversation', 'help', 'closing'])
+            ->get()
+            ->keyBy('section');
 
         return view('web.contact', $this->data);
     }

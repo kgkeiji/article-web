@@ -13,25 +13,17 @@ class ContactController extends Controller
     public function __construct()
     {
         $this->data['sections'] = [
-            'heading' => [
-                'label' => 'Page Heading',
-                'description' => 'The main heading and introduction at the top of the Contact page.',
-                'title' => 'Get in Touch',
-                'content' =>
-                "<p>Have a question, suggestion, or something worth sharing?<br>We'd love to hear from you.</p>",
-                'icon' => 'bi-chat-quote',
-            ],
             'conversation' => [
-                'label' => 'Conversation',
-                'description' => 'The opening message in the Contact page information panel.',
+                'label' => 'Intro',
+                'description' => 'The opening title and message in the Contact page information panel.',
                 'title' => "Let's start a conversation.",
                 'content' =>
                 "Whether you have feedback about our articles, need assistance,\nor simply want to connect, feel free to send us a message.\nWe're always happy to hear from our readers.",
                 'icon' => 'bi-chat-dots',
             ],
             'help' => [
-                'label' => 'Help Topics',
-                'description' => 'The heading and list of topics in the Contact page information panel.',
+                'label' => 'Body',
+                'description' => 'The title and list of topics in the Contact page information panel.',
                 'title' => 'What can we help you with?',
                 'content' =>
                 '<ul><li>Article inquiries and suggestions</li><li>Feedback and recommendations</li><li>Technical support and assistance</li><li>General questions and collaborations</li></ul>',
@@ -51,21 +43,23 @@ class ContactController extends Controller
     public function index(PageRequest $request)
     {
         $this->data['page_title'] = 'Backoffice Contact Page';
-        $this->data['contactSections'] = Contact::all()->keyBy('section');
+        $this->data['contactSections'] = Contact::whereIn('section', array_keys($this->data['sections']))
+            ->get()
+            ->keyBy('section');
 
         return view('backoffice.cms.contact', $this->data);
     }
 
     public function store(PageRequest $request)
     {
-        $sections = ['heading', 'conversation', 'help', 'closing'];
+        $sections = array_keys($this->data['sections']);
 
         DB::transaction(function () use ($sections, $request) {
             foreach ($sections as $section) {
                 Contact::updateOrCreate(
                     ['section' => $section],
                     [
-                        'title' => $request->input('title.' . $section),
+                        'title' => $section === 'closing' ? null : $request->input('title.' . $section),
                         'content' => $request->input('answer.' . $section),
                     ]
                 );
