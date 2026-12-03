@@ -27,7 +27,6 @@ class AuthenticationController extends Controller
 
     public function __construct()
     {
-        parent::__construct();
         $this->transformer = new TransformerManager;
         $this->guard = "api";
         $this->response = array(

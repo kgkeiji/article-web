@@ -12,16 +12,14 @@ Route::group([
     Route::get('/', 'SettingController@health')->name('health');
 
     // auth
-    include_once app_path('Laravel/Routes/Api/User/Auth.php');
-
-    // backoffice auth
-    Route::group([
-        'as' => 'admin.',
-        'namespace' => 'Backoffice',
-        'prefix' => 'admin',
-    ], function () {
-        include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
-    });
+    include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
+    // Route::group([
+    //     'as' => 'admin.',
+    //     'namespace' => 'Backoffice',
+    //     'prefix' => 'admin',
+    // ], function () {
+    include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
+    // });
 
     // profile
     Route::group(['middleware' => 'api.auth'], function () {
