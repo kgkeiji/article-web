@@ -14,7 +14,7 @@ class ArticleRequest extends RequestManager
             'image' => "nullable|image|mimes:jpeg,jpg,png|max:5000",
         ];
 
-        if (request()->has('article_id') && request()->input('article_id') > 0) {
+        if ($this->route('id') !== null) {
             $rules['image'] = "nullable|mimes:jpeg,jpg,png|max:5000";
         }
 

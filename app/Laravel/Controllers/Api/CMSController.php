@@ -24,7 +24,7 @@ class CMSController extends Controller
 
     public function contact(PageRequest $request)
     {
-        return $this->showPage(Contact::class, 'contact', ['conversation', 'help', 'closing']);
+        return $this->showPage(Contact::class, 'contact');
     }
 
     private function showPage(string $modelClass, string $page, ?array $sections = null)

@@ -4,12 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 $namespace = "App\Laravel\Controllers\Backoffice";
 
-Route::group([
-    'as' => "backoffice.",
-    'namespace' => $namespace,
-    'prefix' => "admin",
-    'middleware' => ["web"]
-], function () {
+Route::group(['as' => "backoffice.", 'namespace' => $namespace, 'prefix' => "admin", 'middleware' => ["web"]], function () {
 
     include_once app_path("Laravel/Routes/Backoffice/Auth.php");
 

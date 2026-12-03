@@ -4,12 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 $namespace = "App\Laravel\Controllers\Portal";
 
-Route::group([
-    'as' => "portal.",
-    'namespace' => $namespace,
-    'prefix' => "user",
-    'middleware' => ["web"]
-], function () {
+Route::group(['as' => "portal.", 'namespace' => $namespace, 'prefix' => "user", 'middleware' => ["web"]], function () {
 
     include_once app_path("Laravel/Routes/Portal/Auth.php");
 
