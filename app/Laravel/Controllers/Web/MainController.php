@@ -20,6 +20,12 @@ class MainController extends Controller
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Home Page';
         $this->data['homeSections'] = Home::latestActiveBySection();
+        $this->data['featuredArticles'] = Article::with('user')
+            ->where('is_active', true)
+            ->where('is_featured', true)
+            ->latest()
+            ->take(5)
+            ->get();
         return view('web.home', $this->data);
     }
 
