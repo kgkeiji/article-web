@@ -91,7 +91,6 @@ abstract class SectionController extends BaseController
 
     public function update(PageRequest $request, $id = null)
     {
-        $modelClass = $this->modelClass;
         $existing = $this->findRecord($id);
 
         if (! $existing) {
@@ -105,16 +104,19 @@ abstract class SectionController extends BaseController
         );
 
         try {
-            $record = DB::transaction(function () use ($modelClass, $validated) {
-                $record = new $modelClass;
-                $this->fillRecord($record, $validated);
-                $record->is_active = $validated['is_active'] ?? true;
-                $record->save();
+            $record = DB::transaction(function () use ($existing, $validated) {
+                $this->fillRecord($existing, $validated);
 
-                return $record;
+                if (array_key_exists('is_active', $validated)) {
+                    $existing->is_active = $validated['is_active'];
+                }
+
+                $existing->save();
+
+                return $existing;
             });
         } catch (Throwable $e) {
-            Log::error('Failed to create CMS content version.', [
+            Log::error('Failed to update CMS content.', [
                 'page' => $this->page,
                 'record_id' => $existing->getKey(),
                 'exception' => $e,

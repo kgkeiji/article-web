@@ -103,7 +103,13 @@ test('API backoffice creates a new active version instead of updating an existin
         ->and(Home::latestActiveForSection('card_1')->title)->toBe('New card 1');
 });
 
-test('API CMS update creates a version and deleted records can be restored', function () {
+test('API CMS update edits the selected record and deleted records can be restored', function () {
+    $older = Home::create([
+        'section' => 'card_1',
+        'title' => 'Older version',
+        'content' => 'Older content',
+        'is_active' => true,
+    ]);
     $existing = Home::create([
         'section' => 'card_1',
         'title' => 'Existing version',
@@ -119,7 +125,11 @@ test('API CMS update creates a version and deleted records can be restored', fun
     $updatedId = $updatedResponse->getData()->data->id;
 
     expect($updatedResponse->getStatusCode())->toBe(200)
-        ->and($existing->fresh()->title)->toBe('Existing version')
+        ->and($updatedId)->toBe($existing->id)
+        ->and($existing->fresh()->title)->toBe('Updated version')
+        ->and($existing->fresh()->content)->toBe('Updated content')
+        ->and($older->fresh()->title)->toBe('Older version')
+        ->and(Home::where('section', 'card_1')->count())->toBe(2)
         ->and(Home::latestActiveForSection('card_1')->title)->toBe('Updated version');
 
     $deleteRequest = PageRequest::create('/api/admin/cms/home/delete/' . $updatedId, 'POST');
@@ -128,7 +138,7 @@ test('API CMS update creates a version and deleted records can be restored', fun
     expect($deletedResponse->getStatusCode())->toBe(200)
         ->and(Home::find($updatedId))->toBeNull()
         ->and(Home::withTrashed()->find($updatedId)->trashed())->toBeTrue()
-        ->and(Home::latestActiveForSection('card_1')->title)->toBe('Existing version');
+        ->and(Home::latestActiveForSection('card_1')->title)->toBe('Older version');
 
     $restoreRequest = PageRequest::create('/api/admin/cms/home/restore/' . $updatedId, 'POST');
     $restoredResponse = (new ApiHomeController)->restore($restoreRequest, $updatedId);
