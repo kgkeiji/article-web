@@ -23,7 +23,7 @@
                                     <a href="{{ route('web.article', $article->id) }}"
                                         class="featured-card d-flex flex-column flex-md-row text-decoration-none">
                                         @if ($article->filename && $article->directory)
-                                            <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
+                                            <img src="{{ rtrim($article->directory, '/') . '/' . $article->filename }}"
                                                 alt="{{ $article->name }}" class="featured-card-image">
                                         @else
                                             <img src="{{ asset('assets/images/diorama.png') }}"
@@ -55,20 +55,17 @@
                             <div class="carousel-indicators position-static mb-0 mt-3">
                                 @foreach ($featuredArticles as $article)
                                     <button type="button" data-bs-target="#featuredArticlesCarousel"
-                                        data-bs-slide-to="{{ $loop->index }}"
-                                        class="{{ $loop->first ? 'active' : '' }}"
+                                        data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}"
                                         @if ($loop->first) aria-current="true" @endif
                                         aria-label="Show featured article {{ $loop->iteration }}"></button>
                                 @endforeach
                             </div>
-                            <button class="carousel-control-prev" type="button"
-                                data-bs-target="#featuredArticlesCarousel" data-bs-slide="prev"
-                                aria-label="Previous featured article">
+                            <button class="carousel-control-prev" type="button" data-bs-target="#featuredArticlesCarousel"
+                                data-bs-slide="prev" aria-label="Previous featured article">
                                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                             </button>
-                            <button class="carousel-control-next" type="button"
-                                data-bs-target="#featuredArticlesCarousel" data-bs-slide="next"
-                                aria-label="Next featured article">
+                            <button class="carousel-control-next" type="button" data-bs-target="#featuredArticlesCarousel"
+                                data-bs-slide="next" aria-label="Next featured article">
                                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
                             </button>
                         @endif
@@ -162,7 +159,7 @@
 
         .featured-card-image {
             width: 100%;
-            min-height: 240px;
+            max-height: 240px;
             object-fit: cover;
         }
 
