@@ -6,15 +6,12 @@ $namespace = "App\Laravel\Controllers\Api";
 
 Route::group(['as' => 'api.', 'namespace' => $namespace, 'middleware' => ['api'],], function () {
     Route::get('/', 'SettingController@health')->name('health');
-    // include_once app_path('Laravel/Routes/Api/CMS.php');
+    include_once app_path('Laravel/Routes/Api/CMS.php');
 
     include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
 
     // user
     Route::group(['middleware' => 'api.auth'], function () {
-        // Route::group(['prefix' => 'profile', 'as' => 'profile.'], function () {
-        //     Route::post('info', ['as' => 'info', 'uses' => 'ProfileController@show']);
-        // });
         include_once app_path('Laravel/Routes/Api/Article.php');
     });
 
