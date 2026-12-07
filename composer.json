@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "aerni/cloudflared": "^2.1",
         "intervention/image": "^2.7",
         "ixudra/curl": "^6.0",
         "laravel/framework": "^12.0",
