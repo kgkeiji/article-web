@@ -1,7 +1,11 @@
 <?php
 
-use App\Laravel\Controllers\Backoffice\CMS\HomeController as BackofficeHomeController;
+use App\Laravel\Controllers\Api\Backoffice\CMS\AboutController as ApiAboutController;
+use App\Laravel\Controllers\Api\Backoffice\CMS\ContactController as ApiContactController;
 use App\Laravel\Controllers\Api\Backoffice\CMS\HomeController as ApiHomeController;
+use App\Laravel\Controllers\Backoffice\CMS\HomeController as BackofficeHomeController;
+use App\Laravel\Models\CMS\About;
+use App\Laravel\Models\CMS\Contact;
 use App\Laravel\Models\CMS\Home;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -98,10 +102,37 @@ test('API backoffice creates a new active version instead of updating an existin
     $response = (new ApiHomeController)->store($request);
 
     expect($response->getStatusCode())->toBe(201)
+        ->and($response->getData()->status_code)->toBe('HOME_PAGE_SECTION_CREATED')
+        ->and($response->getData()->data->section)->toBe('card_1')
         ->and(Home::where('section', 'card_1')->count())->toBe(2)
         ->and($older->fresh()->title)->toBe('Existing version')
         ->and(Home::latestActiveForSection('card_1')->title)->toBe('New card 1');
 });
+
+test('API about and contact controllers validate their own sections', function (
+    string $controllerClass,
+    string $modelClass,
+    string $section,
+    ?string $title
+) {
+    $payload = [
+        'section' => $section,
+        'content' => 'CMS content',
+    ];
+
+    if ($title !== null) {
+        $payload['title'] = $title;
+    }
+
+    $request = PageRequest::create('/api/admin/cms/create', 'POST', $payload);
+    $response = (new $controllerClass)->store($request);
+
+    expect($response->getStatusCode())->toBe(201)
+        ->and($modelClass::where('section', $section)->first()->content)->toBe('CMS content');
+})->with([
+    'about' => [ApiAboutController::class, About::class, 'intro', null],
+    'contact' => [ApiContactController::class, Contact::class, 'closing', null],
+]);
 
 test('API CMS update edits the selected record and deleted records can be restored', function () {
     $older = Home::create([
@@ -117,14 +148,15 @@ test('API CMS update edits the selected record and deleted records can be restor
         'is_active' => true,
     ]);
 
-    $request = PageRequest::create('/api/admin/cms/home/edit/' . $existing->id, 'POST', [
+    $request = PageRequest::create('/api/admin/cms/home/edit/'.$existing->id, 'POST', [
         'title' => 'Updated version',
         'content' => 'Updated content',
     ]);
     $updatedResponse = (new ApiHomeController)->update($request, $existing->id);
-    $updatedId = $updatedResponse->getData()->data->id;
+    $updatedId = $updatedResponse->getData()->data->page_section_id;
 
     expect($updatedResponse->getStatusCode())->toBe(200)
+        ->and($updatedResponse->getData()->status_code)->toBe('HOME_PAGE_SECTION_UPDATED')
         ->and($updatedId)->toBe($existing->id)
         ->and($existing->fresh()->title)->toBe('Updated version')
         ->and($existing->fresh()->content)->toBe('Updated content')
@@ -132,17 +164,19 @@ test('API CMS update edits the selected record and deleted records can be restor
         ->and(Home::where('section', 'card_1')->count())->toBe(2)
         ->and(Home::latestActiveForSection('card_1')->title)->toBe('Updated version');
 
-    $deleteRequest = PageRequest::create('/api/admin/cms/home/delete/' . $updatedId, 'POST');
+    $deleteRequest = PageRequest::create('/api/admin/cms/home/delete/'.$updatedId, 'POST');
     $deletedResponse = (new ApiHomeController)->destroy($deleteRequest, $updatedId);
 
     expect($deletedResponse->getStatusCode())->toBe(200)
+        ->and($deletedResponse->getData()->status_code)->toBe('HOME_PAGE_SECTION_ARCHIVED')
         ->and(Home::find($updatedId))->toBeNull()
         ->and(Home::withTrashed()->find($updatedId)->trashed())->toBeTrue()
         ->and(Home::latestActiveForSection('card_1')->title)->toBe('Older version');
 
-    $restoreRequest = PageRequest::create('/api/admin/cms/home/restore/' . $updatedId, 'POST');
+    $restoreRequest = PageRequest::create('/api/admin/cms/home/restore/'.$updatedId, 'POST');
     $restoredResponse = (new ApiHomeController)->restore($restoreRequest, $updatedId);
 
     expect($restoredResponse->getStatusCode())->toBe(200)
+        ->and($restoredResponse->getData()->status_code)->toBe('HOME_PAGE_SECTION_RESTORED')
         ->and(Home::find($updatedId))->not->toBeNull();
 });

@@ -3,19 +3,25 @@
 namespace App\Laravel\Controllers\Api\Backoffice\CMS;
 
 use App\Laravel\Controllers\Api\Controller;
-use App\Laravel\Models\Page;
-use App\Laravel\Requests\Api\Backoffice\CmsPageRequest;
+use App\Laravel\Models\CMS\About;
+use App\Laravel\Requests\Api\Backoffice\SectionRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{PageTransformer, TransformerManager};
+use App\Laravel\Transformers\PageTransformer;
+use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class AboutController extends Controller
 {
     use ResponseGenerator;
 
     protected $data, $guard, $response, $response_code, $transformer;
+
+    private const SECTIONS = ['heading', 'intro', 'body', 'mission'];
+
+    private const TITLE_SECTIONS = ['heading'];
 
     public function __construct()
     {
@@ -26,13 +32,14 @@ class AboutController extends Controller
 
     public function index(PageRequest $request)
     {
-        $about = Page::where('page_type', 'about')
-            ->orderBy('position')
+        $about = About::whereIn('section', self::SECTIONS)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
-        $this->response['status_code'] =   'ABOUT_PAGE_SECTION_LIST';
-        $this->response['msg'] =  'About page section list.';
+        $this->response['status_code'] = 'ABOUT_PAGE_SECTION_LIST';
+        $this->response['msg'] = 'About page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($about));
         $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -43,7 +50,7 @@ class AboutController extends Controller
 
     public function show(PageRequest $request, $id = null)
     {
-        $about = Page::withTrashed()->where('page_type', 'about')->find($id);
+        $about = About::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $about) {
             $this->response['status'] = false;
@@ -64,16 +71,26 @@ class AboutController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function store(CmsPageRequest $request)
+    public function store(PageRequest $request)
     {
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
-            $about = new Page();
-            $about->title = $request->input('title');
-            $about->content = $request->input('content');
-            $about->page_type = "about";
-            $about->position = (Page::where('page_type', 'about')->max('position') ?? 0) + 1;
+            $about = new About;
+            $about->section = $validated['section'];
+            $about->title = $validated['title'] ?? null;
+            $about->content = $validated['content'];
+            $about->is_active = $validated['is_active'] ?? true;
             $about->save();
 
             DB::commit();
@@ -83,14 +100,14 @@ class AboutController extends Controller
             $this->response['msg'] = 'About page section was successfully created.';
             $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'item');
             $this->response_code = 201;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to create CMS content.', ['page' => 'about', 'exception' => $e]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -100,9 +117,9 @@ class AboutController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function update(CmsPageRequest $request, $id = null)
+    public function update(PageRequest $request, $id = null)
     {
-        $about = Page::where('page_type', 'about')->find($id);
+        $about = About::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $about) {
             $this->response['status'] = false;
@@ -113,17 +130,28 @@ class AboutController extends Controller
             goto callback;
         }
 
+        $request->merge(['section' => $request->input('section', $about->section)]);
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
+            $about->section = $validated['section'];
+            $about->title = $validated['title'] ?? null;
+            $about->content = $validated['content'];
 
-            if ($request->filled('title')) {
-                $about->title = $request->input('title');
+            if (array_key_exists('is_active', $validated)) {
+                $about->is_active = $validated['is_active'];
             }
 
-            if ($request->filled('content')) {
-                $about->content = $request->input('content');
-            }
             $about->save();
             DB::commit();
 
@@ -132,14 +160,18 @@ class AboutController extends Controller
             $this->response['msg'] = 'About page section was successfully updated.';
             $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to update CMS content.', [
+                'page' => 'about',
+                'record_id' => $about->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -151,7 +183,7 @@ class AboutController extends Controller
 
     public function destroy(PageRequest $request, $id = null)
     {
-        $about = Page::where('page_type', 'about')->find($id);
+        $about = About::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $about) {
             $this->response['status'] = false;
@@ -166,7 +198,6 @@ class AboutController extends Controller
 
         try {
             $about->delete();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -174,36 +205,38 @@ class AboutController extends Controller
             $this->response['msg'] = 'About page section was successfully archived.';
             $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to delete CMS content.', [
+                'page' => 'about',
+                'record_id' => $about->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
-
-            goto callback;
         }
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function deleted(PageRequest  $request)
+    public function deleted(PageRequest $request)
     {
-
-        $about = Page::onlyTrashed()
-            ->where('page_type', 'about')
-            ->orderBy('position')
+        $about = About::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
-        $this->response['status'] = TRUE;
-        $this->response['status_code'] = "DELETED_ABOUT_PAGE_SECTION_LIST";
-        $this->response['msg'] = "Deleted about page section list.";
+        $this->response['status'] = true;
+        $this->response['status_code'] = 'DELETED_ABOUT_PAGE_SECTION_LIST';
+        $this->response['msg'] = 'Deleted about page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($about));
-        $this->response['data'] = $this->transformer->transform($about, new PageTransformer(), 'collection');
+        $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'collection');
         $this->response_code = 200;
 
         callback:
@@ -212,7 +245,9 @@ class AboutController extends Controller
 
     public function restore(PageRequest $request, $id = null)
     {
-        $about = Page::onlyTrashed()->where('page_type', 'about')->find($id);
+        $about = About::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->find($id);
 
         if (! $about) {
             $this->response['status'] = false;
@@ -227,7 +262,6 @@ class AboutController extends Controller
 
         try {
             $about->restore();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -235,14 +269,18 @@ class AboutController extends Controller
             $this->response['msg'] = 'About page section was successfully restored.';
             $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to restore CMS content.', [
+                'page' => 'about',
+                'record_id' => $about->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;

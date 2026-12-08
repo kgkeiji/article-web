@@ -3,19 +3,25 @@
 namespace App\Laravel\Controllers\Api\Backoffice\CMS;
 
 use App\Laravel\Controllers\Api\Controller;
-use App\Laravel\Models\Page;
-use App\Laravel\Requests\Api\Backoffice\CmsPageRequest;
+use App\Laravel\Models\CMS\Home;
+use App\Laravel\Requests\Api\Backoffice\SectionRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{PageTransformer, TransformerManager};
+use App\Laravel\Transformers\PageTransformer;
+use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class HomeController extends Controller
 {
     use ResponseGenerator;
 
     protected $data, $guard, $response, $response_code, $transformer;
+
+    private const SECTIONS = ['card_1', 'card_2', 'card_3', 'card_4'];
+
+    private const TITLE_SECTIONS = ['card_1', 'card_2', 'card_3', 'card_4'];
 
     public function __construct()
     {
@@ -26,13 +32,14 @@ class HomeController extends Controller
 
     public function index(PageRequest $request)
     {
-        $home = Page::where('page_type', 'home')
-            ->orderBy('position')
+        $home = Home::whereIn('section', self::SECTIONS)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
         $this->response['status_code'] = 'HOME_PAGE_SECTION_LIST';
-        $this->response['msg'] =  'Home page section list.';
+        $this->response['msg'] = 'Home page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($home));
         $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -43,7 +50,7 @@ class HomeController extends Controller
 
     public function show(PageRequest $request, $id = null)
     {
-        $home = Page::withTrashed()->where('page_type', 'home')->find($id);
+        $home = Home::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $home) {
             $this->response['status'] = false;
@@ -64,16 +71,26 @@ class HomeController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function store(CmsPageRequest $request)
+    public function store(PageRequest $request)
     {
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
-            $home = new Page();
-            $home->title = $request->input('title');
-            $home->content = $request->input('content');
-            $home->page_type = "home";
-            $home->position = (Page::where('page_type', 'home')->max('position') ?? 0) + 1;
+            $home = new Home;
+            $home->section = $validated['section'];
+            $home->title = $validated['title'] ?? null;
+            $home->content = $validated['content'];
+            $home->is_active = $validated['is_active'] ?? true;
             $home->save();
 
             DB::commit();
@@ -83,14 +100,14 @@ class HomeController extends Controller
             $this->response['msg'] = 'Home page section was successfully created.';
             $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'item');
             $this->response_code = 201;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to create CMS content.', ['page' => 'home', 'exception' => $e]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -100,9 +117,9 @@ class HomeController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function update(CmsPageRequest $request, $id = null)
+    public function update(PageRequest $request, $id = null)
     {
-        $home = Page::where('page_type', 'home')->find($id);
+        $home = Home::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $home) {
             $this->response['status'] = false;
@@ -113,17 +130,28 @@ class HomeController extends Controller
             goto callback;
         }
 
+        $request->merge(['section' => $request->input('section', $home->section)]);
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
+            $home->section = $validated['section'];
+            $home->title = $validated['title'] ?? null;
+            $home->content = $validated['content'];
 
-            if ($request->filled('title')) {
-                $home->title = $request->input('title');
+            if (array_key_exists('is_active', $validated)) {
+                $home->is_active = $validated['is_active'];
             }
 
-            if ($request->filled('content')) {
-                $home->content = $request->input('content');
-            }
             $home->save();
             DB::commit();
 
@@ -132,14 +160,18 @@ class HomeController extends Controller
             $this->response['msg'] = 'Home page section was successfully updated.';
             $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to update CMS content.', [
+                'page' => 'home',
+                'record_id' => $home->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -151,7 +183,7 @@ class HomeController extends Controller
 
     public function destroy(PageRequest $request, $id = null)
     {
-        $home = Page::where('page_type', 'home')->find($id);
+        $home = Home::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $home) {
             $this->response['status'] = false;
@@ -162,20 +194,10 @@ class HomeController extends Controller
             goto callback;
         }
 
-        if ($home->id == 1) {
-            $this->response['status'] = false;
-            $this->response['status_code'] = 'CANNOT_ARCHIVE_THIS_HOME_PAGE_SECTION';
-            $this->response['msg'] = 'You cannot archive this home page section.';
-            $this->response_code = 403;
-
-            goto callback;
-        }
-
         DB::beginTransaction();
 
         try {
             $home->delete();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -183,36 +205,38 @@ class HomeController extends Controller
             $this->response['msg'] = 'Home page section was successfully archived.';
             $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to delete CMS content.', [
+                'page' => 'home',
+                'record_id' => $home->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
-
-            goto callback;
         }
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function deleted(PageRequest  $request)
+    public function deleted(PageRequest $request)
     {
-
-        $home = Page::onlyTrashed()
-            ->where('page_type', 'home')
-            ->orderBy('position')
+        $home = Home::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
-        $this->response['status'] = TRUE;
-        $this->response['status_code'] = "DELETED_HOME_PAGE_SECTION_LIST";
-        $this->response['msg'] = "Deleted home page section list.";
+        $this->response['status'] = true;
+        $this->response['status_code'] = 'DELETED_HOME_PAGE_SECTION_LIST';
+        $this->response['msg'] = 'Deleted home page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($home));
-        $this->response['data'] = $this->transformer->transform($home, new PageTransformer(), 'collection');
+        $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'collection');
         $this->response_code = 200;
 
         callback:
@@ -221,7 +245,9 @@ class HomeController extends Controller
 
     public function restore(PageRequest $request, $id = null)
     {
-        $home = Page::onlyTrashed()->where('page_type', 'home')->find($id);
+        $home = Home::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->find($id);
 
         if (! $home) {
             $this->response['status'] = false;
@@ -236,7 +262,6 @@ class HomeController extends Controller
 
         try {
             $home->restore();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -244,14 +269,18 @@ class HomeController extends Controller
             $this->response['msg'] = 'Home page section was successfully restored.';
             $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to restore CMS content.', [
+                'page' => 'home',
+                'record_id' => $home->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;

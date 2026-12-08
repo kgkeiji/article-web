@@ -3,19 +3,25 @@
 namespace App\Laravel\Controllers\Api\Backoffice\CMS;
 
 use App\Laravel\Controllers\Api\Controller;
-use App\Laravel\Models\Page;
-use App\Laravel\Requests\Api\Backoffice\CmsPageRequest;
+use App\Laravel\Models\CMS\Contact;
+use App\Laravel\Requests\Api\Backoffice\SectionRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{PageTransformer, TransformerManager};
+use App\Laravel\Transformers\PageTransformer;
+use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ContactController extends Controller
 {
     use ResponseGenerator;
 
     protected $data, $guard, $response, $response_code, $transformer;
+
+    private const SECTIONS = ['conversation', 'help', 'closing'];
+
+    private const TITLE_SECTIONS = ['conversation', 'help'];
 
     public function __construct()
     {
@@ -26,13 +32,14 @@ class ContactController extends Controller
 
     public function index(PageRequest $request)
     {
-        $contact = Page::where('page_type', 'contact')
-            ->orderBy('position')
+        $contact = Contact::whereIn('section', self::SECTIONS)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
         $this->response['status_code'] = 'CONTACT_PAGE_SECTION_LIST';
-        $this->response['msg'] =  'Contact page section list.';
+        $this->response['msg'] = 'Contact page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($contact));
         $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -43,7 +50,7 @@ class ContactController extends Controller
 
     public function show(PageRequest $request, $id = null)
     {
-        $contact = Page::withTrashed()->where('page_type', 'contact')->find($id);
+        $contact = Contact::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $contact) {
             $this->response['status'] = false;
@@ -64,16 +71,26 @@ class ContactController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function store(CmsPageRequest $request)
+    public function store(PageRequest $request)
     {
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
-            $contact = new Page();
-            $contact->title = $request->input('title');
-            $contact->content = $request->input('content');
-            $contact->page_type = "contact";
-            $contact->position = (Page::where('page_type', 'contact')->max('position') ?? 0) + 1;
+            $contact = new Contact;
+            $contact->section = $validated['section'];
+            $contact->title = $validated['title'] ?? null;
+            $contact->content = $validated['content'];
+            $contact->is_active = $validated['is_active'] ?? true;
             $contact->save();
 
             DB::commit();
@@ -83,14 +100,14 @@ class ContactController extends Controller
             $this->response['msg'] = 'Contact page section was successfully created.';
             $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'item');
             $this->response_code = 201;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to create CMS content.', ['page' => 'contact', 'exception' => $e]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -100,9 +117,9 @@ class ContactController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function update(CmsPageRequest $request, $id = null)
+    public function update(PageRequest $request, $id = null)
     {
-        $contact = Page::where('page_type', 'contact')->find($id);
+        $contact = Contact::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $contact) {
             $this->response['status'] = false;
@@ -113,17 +130,28 @@ class ContactController extends Controller
             goto callback;
         }
 
+        $request->merge(['section' => $request->input('section', $contact->section)]);
+        $section = $request->input('section');
+        $validated = $request->validate(
+            SectionRequest::rules(
+                is_string($section) ? $section : null,
+                self::SECTIONS,
+                self::TITLE_SECTIONS
+            ),
+            SectionRequest::messages(self::SECTIONS)
+        );
+
         DB::beginTransaction();
 
         try {
+            $contact->section = $validated['section'];
+            $contact->title = $validated['title'] ?? null;
+            $contact->content = $validated['content'];
 
-            if ($request->filled('title')) {
-                $contact->title = $request->input('title');
+            if (array_key_exists('is_active', $validated)) {
+                $contact->is_active = $validated['is_active'];
             }
 
-            if ($request->filled('content')) {
-                $contact->content = $request->input('content');
-            }
             $contact->save();
             DB::commit();
 
@@ -132,14 +160,18 @@ class ContactController extends Controller
             $this->response['msg'] = 'Contact page section was successfully updated.';
             $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to update CMS content.', [
+                'page' => 'contact',
+                'record_id' => $contact->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
@@ -151,7 +183,7 @@ class ContactController extends Controller
 
     public function destroy(PageRequest $request, $id = null)
     {
-        $contact = Page::where('page_type', 'contact')->find($id);
+        $contact = Contact::whereIn('section', self::SECTIONS)->find($id);
 
         if (! $contact) {
             $this->response['status'] = false;
@@ -166,7 +198,6 @@ class ContactController extends Controller
 
         try {
             $contact->delete();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -174,36 +205,38 @@ class ContactController extends Controller
             $this->response['msg'] = 'Contact page section was successfully archived.';
             $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to delete CMS content.', [
+                'page' => 'contact',
+                'record_id' => $contact->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
-
-            goto callback;
         }
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function deleted(PageRequest  $request)
+    public function deleted(PageRequest $request)
     {
-
-        $contact = Page::onlyTrashed()
-            ->where('page_type', 'contact')
-            ->orderBy('position')
+        $contact = Contact::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 10));
 
-        $this->response['status'] = TRUE;
-        $this->response['status_code'] = "DELETED_CONTACT_PAGE_SECTION_LIST";
-        $this->response['msg'] = "Deleted contact page section list.";
+        $this->response['status'] = true;
+        $this->response['status_code'] = 'DELETED_CONTACT_PAGE_SECTION_LIST';
+        $this->response['msg'] = 'Deleted contact page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($contact));
-        $this->response['data'] = $this->transformer->transform($contact, new PageTransformer(), 'collection');
+        $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'collection');
         $this->response_code = 200;
 
         callback:
@@ -212,7 +245,9 @@ class ContactController extends Controller
 
     public function restore(PageRequest $request, $id = null)
     {
-        $contact = Page::onlyTrashed()->where('page_type', 'contact')->find($id);
+        $contact = Contact::onlyTrashed()
+            ->whereIn('section', self::SECTIONS)
+            ->find($id);
 
         if (! $contact) {
             $this->response['status'] = false;
@@ -227,7 +262,6 @@ class ContactController extends Controller
 
         try {
             $contact->restore();
-
             DB::commit();
 
             $this->response['status'] = true;
@@ -235,14 +269,18 @@ class ContactController extends Controller
             $this->response['msg'] = 'Contact page section was successfully restored.';
             $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'item');
             $this->response_code = 200;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (Throwable $e) {
+            DB::rollBack();
 
-            Log::info('ERROR: ', [$e]);
+            Log::error('Failed to restore CMS content.', [
+                'page' => 'contact',
+                'record_id' => $contact->getKey(),
+                'exception' => $e,
+            ]);
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'SERVER_ERROR';
-            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response['msg'] = 'Server error. Please try again later.';
             $this->response_code = 500;
 
             goto callback;
