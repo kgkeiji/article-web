@@ -6,6 +6,7 @@ use App\Laravel\Controllers\Api\Controller;
 use App\Laravel\Models\Article;
 use App\Laravel\Models\ContactMessage;
 use App\Laravel\Requests\Api\ArticleRequest;
+use App\Laravel\Requests\Api\MessageRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Services\ImageUploader;
 use App\Laravel\Traits\ResponseGenerator;
@@ -26,7 +27,7 @@ class MessageController extends Controller
         $this->guard = "api";
     }
 
-    public function store(ArticleRequest $request)
+    public function store(MessageRequest $request)
     {
 
         DB::beginTransaction();
