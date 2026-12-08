@@ -9,7 +9,7 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="{{ route('backoffice.admin_management.update', $record->id) }}" method="POST">
+                    <form action="{{ route('backoffice.admin_management.edit', $record->id) }}" method="POST">
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
