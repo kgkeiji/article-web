@@ -71,7 +71,7 @@ class HomeController extends Controller
 
             session()->flash('notification-status', "success");
             session()->flash('notification-msg', "Successfully updated section content.");
-            return redirect()->route('backoffice.cms.home');
+            return redirect()->route('backoffice.cms.home.index');
         } catch (\Exception $e) {
             DB::rollback();
             session()->flash('notification-status', "failed");

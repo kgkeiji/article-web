@@ -12,7 +12,7 @@
             </div>
         </div>
 
-        <form action="{{ route('backoffice.cms.contact.store') }}" method="POST">
+        <form action="{{ route('backoffice.cms.contact.create') }}" method="POST">
             @csrf
 
             @foreach ($sections as $section => $details)
