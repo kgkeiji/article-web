@@ -2,22 +2,15 @@
 
 namespace App\Laravel\Controllers\Api;
 
-/*
- * Request Validator
- */
-
+use App\Laravel\Controllers\Api\Controller;
 use App\Laravel\Models\Article;
 use App\Laravel\Requests\Api\ArticleRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Services\ImageUploader;
 use App\Laravel\Traits\ResponseGenerator;
-
 use App\Laravel\Transformers\{ArticleTransformer, TransformerManager};
 use Illuminate\Support\Facades\DB;
-
-/* App Classes
- */
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class ArticleController extends Controller
 {
@@ -34,16 +27,22 @@ class ArticleController extends Controller
 
     public function index(PageRequest  $request)
     {
-        $auth = $request->user($this->guard);
         $per_page = $request->input('per_page', 10);
+        $auth = $request->user($this->guard);
 
-        $articles = Article::where("user_id", $auth->id)
+        $query = Article::query();
+        if ($request->boolean('trashed')) {
+            $query->onlyTrashed();
+        }
+
+        $articles = $query->where("user_id", $auth->id)
             ->orderBy('updated_at', "DESC")
             ->paginate($per_page);
 
+
         $this->response['status'] = TRUE;
-        $this->response['status_code'] = "ARTICLE_LIST";
-        $this->response['msg'] = "Article list.";
+        $this->response['status_code'] = ($request->boolean('trashed') ? 'DELETED_ARTICLE_LIST' : 'ARTICLE_LIST');
+        $this->response['msg'] = ($request->boolean('trashed') ? 'Deleted Article list.' : 'Article list.');
         $this->response = array_merge($this->response, $this->response_pagination($articles));
         $this->response['data'] = $this->transformer->transform($articles, new ArticleTransformer(), 'collection');
         $this->response_code = 200;
@@ -52,24 +51,9 @@ class ArticleController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function show(PageRequest $request, $id = null)
+    public function show(PageRequest $request)
     {
-        // $article = Article::find($id);
-        // $article = $request->get('article_data');
-        $auth = $request->user($this->guard);
-        $article = Article::where("user_id", $auth->id)
-            ->where("id", $id)
-            ->first();
-
-        if (!$article) {
-            $this->response['status'] = FALSE;
-            $this->response['status_code'] = "ARTICLE_NOT_FOUND";
-            $this->response['msg'] = "Article not found.";
-            $this->response_code = 404;
-
-            goto callback;
-        }
-
+        $article = $request->get('article_data');
 
         $this->response['status'] = TRUE;
         $this->response['status_code'] = "ARTICLE_DETAIL";
@@ -88,14 +72,13 @@ class ArticleController extends Controller
         DB::beginTransaction();
         try {
 
-            $article = new Article;
+            $article = new Article();
             $article->user_id = $auth->id;
             $article->name = $request->input('name');
             $article->description = $request->input('description');
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), "uploads/articles/images");
-
                 $article->path = $image['path'];
                 $article->directory = $image['directory'];
                 $article->filename = $image['filename'];
@@ -109,6 +92,7 @@ class ArticleController extends Controller
             $this->response['status'] = TRUE;
             $this->response['status_code'] = "ARTICLE_CREATED";
             $this->response['msg'] = "Article was successfully created.";
+            $this->response['data'] = $this->transformer->transform($article, new ArticleTransformer, 'item');
             $this->response_code = 201;
         } catch (\Exception $e) {
             DB::rollback();
@@ -119,41 +103,34 @@ class ArticleController extends Controller
             $this->response['status_code'] = "SERVER_ERROR";
             $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
             $this->response_code = 500;
+
+            goto callback;
         }
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function update(ArticleRequest $request, $id = null)
+    public function update(ArticleRequest $request)
     {
-        // $article = $request->get('article_data');
-        // $article = Article::find($id);
-
         $auth = $request->user($this->guard);
-        $article = Article::where("user_id", $auth->id)
-            ->where("id", $id)
-            ->first();
-
-        if (!$article) {
-            $this->response['status'] = FALSE;
-            $this->response['status_code'] = "ARTICLE_NOT_FOUND";
-            $this->response['msg'] = "Article not found.";
-            $this->response_code = 404;
-
-            goto callback;
-        }
+        $article = $request->get('article_data');
 
         DB::beginTransaction();
         try {
 
             $article->user_id = $auth->id;
-            $article->name = $request->input('name');
-            $article->description = $request->input('description');
+
+            if ($request->filled('name')) {
+                $article->name =  $request->input('name');
+            }
+
+            if ($request->filled('description')) {
+                $article->description = $request->input('description');
+            }
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), "uploads/articles/images");
-
                 $article->path = $image['path'];
                 $article->directory = $image['directory'];
                 $article->filename = $image['filename'];
@@ -178,29 +155,17 @@ class ArticleController extends Controller
             $this->response['status_code'] = "SERVER_ERROR";
             $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
             $this->response_code = 500;
+
+            goto callback;
         }
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function destroy(PageRequest $request, $id = null)
+    public function destroy(PageRequest $request)
     {
-        // $article = $request->get('article_data');
-        // $article = Article::find($id);
-        $auth = $request->user($this->guard);
-        $article = Article::where("user_id", $auth->id)
-            ->where("id", $id)
-            ->first();
-
-        if (!$article) {
-            $this->response['status'] = FALSE;
-            $this->response['status_code'] = "ARTICLE_NOT_FOUND";
-            $this->response['msg'] = "Article not found.";
-            $this->response_code = 404;
-
-            goto callback;
-        }
+        $article = $request->get('article_data');
 
         DB::beginTransaction();
         try {
@@ -221,6 +186,39 @@ class ArticleController extends Controller
             $this->response['status_code'] = "SERVER_ERROR";
             $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
             $this->response_code = 500;
+
+            goto callback;
+        }
+
+        callback:
+        return response()->json($this->api_response($this->response), $this->response_code);
+    }
+
+    public function restore(PageRequest $request)
+    {
+        $article = $request->get('article_data');
+
+        DB::beginTransaction();
+        try {
+            $article->restore();
+
+            DB::commit();
+
+            $this->response['status'] = TRUE;
+            $this->response['status_code'] = "ARTICLE_RESTORED";
+            $this->response['msg'] = "Article was successfully restored.";
+            $this->response_code = 200;
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            Log::info("ERROR: ", array($e));
+
+            $this->response['status'] = FALSE;
+            $this->response['status_code'] = "SERVER_ERROR";
+            $this->response['msg'] = "Server Error: Code #{$e->getMessage()}";
+            $this->response_code = 500;
+
+            goto callback;
         }
 
         callback:

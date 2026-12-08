@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Laravel\Models\Page;
 use App\Laravel\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
@@ -18,16 +17,12 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
-        DB::table('admin')->insert([
-            'email' => 'admin@gmail.com',
-            'name' => 'Administrator',
-            'password' => bcrypt('password'),
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
         ]);
+
+        $this->call(AdminSeeder::class);
 
         $home = ['Lorem Ipsum', 'Top Stories', 'Statistics', 'Latest', 'Newsletter'];
         foreach ($home as $position => $title) {

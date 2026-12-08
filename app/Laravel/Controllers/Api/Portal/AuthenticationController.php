@@ -71,7 +71,6 @@ class AuthenticationController extends Controller
             }
 
             RateLimiter::clear($id_key);
-            RateLimiter::clear($ip_key);
 
             $user = $guard->user();
             $this->response['status'] = true;
@@ -111,7 +110,7 @@ class AuthenticationController extends Controller
         try {
             if (!$user) {
                 $this->response['status_code'] = 'UNAUTHORIZED';
-                $this->response['msg'] = 'Invalid/Expired token. Do refresh token.';
+                $this->response['msg'] = 'Invalid or expired token. Please refresh your token or log in again.';
                 $this->response_code = 401;
 
                 goto callback;
@@ -142,18 +141,22 @@ class AuthenticationController extends Controller
 
     public function refresh_token(PageRequest $request)
     {
-
         $guard = auth($this->guard);
         $decay = 60;
-        $ip = (string)$request->ip();
-        $ip_key = 'refresh_token:ip:' . hash('sha256', $ip);
-        $user_key = 'refresh_token:user:'
-            . hash('sha256', $guard->user()->getAuthIdentifier());
+        $ip_key = 'refresh_token:ip:' . hash('sha256', (string) $request->ip());
+
+        if (!$request->bearerToken()) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'TOKEN_NOT_PROVIDED';
+            $this->response['msg'] = 'Token not provided.';
+            $this->response_code = 401;
+
+            return $this->respond($this->response, $this->response_code);
+        }
 
         try {
-            if (RateLimiter::tooManyAttempts($ip_key, 30) ||
-                RateLimiter::tooManyAttempts($user_key, 5)) {
-                $retryAfter = max(RateLimiter::availableIn($ip_key), RateLimiter::availableIn($user_key));
+            if (RateLimiter::tooManyAttempts($ip_key, 30)) {
+                $retryAfter = RateLimiter::availableIn($ip_key);
 
                 $this->response['status'] = false;
                 $this->response['status_code'] = 'RATE_LIMIT_EXCEEDED';
@@ -164,9 +167,20 @@ class AuthenticationController extends Controller
             }
 
             RateLimiter::hit($ip_key, $decay);
-            RateLimiter::hit($user_key, $decay);
 
+            $guard->setToken($request->bearerToken());
             $token = $guard->refresh();
+            $guard->setToken($token);
+            $guard->forgetUser();
+
+            if (!$guard->user()) {
+                $this->response['status'] = false;
+                $this->response['status_code'] = 'UNAUTHORIZED';
+                $this->response['msg'] = 'Session is no longer valid. Please log in again.';
+                $this->response_code = 401;
+
+                goto callback;
+            }
 
             $this->response['status'] = true;
             $this->response['status_code'] = 'ACCESS_TOKEN_UPDATED';
