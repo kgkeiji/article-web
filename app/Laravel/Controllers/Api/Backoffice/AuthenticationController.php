@@ -137,16 +137,10 @@ class AuthenticationController extends Controller
     {
         $guard = auth($this->guard);
         $decay = 60;
-        $ip_key = 'refresh_token:ip:' . hash('sha256', (string) $request->ip());
-
-        if (!$request->bearerToken()) {
-            $this->response['status'] = false;
-            $this->response['status_code'] = 'TOKEN_NOT_PROVIDED';
-            $this->response['msg'] = 'Token not provided.';
-            $this->response_code = 401;
-
-            return $this->respond($this->response, $this->response_code);
-        }
+        $ip = (string)$request->ip();
+        $ip_key = 'admin_refresh_token_ip:' . hash('sha256', $ip);
+        $admin_key = 'admin_refresh_token'
+            . hash('sha256', $guard->user()->getAuthIdentifier());
 
         try {
             if (RateLimiter::tooManyAttempts($ip_key, 30)) {
@@ -231,7 +225,7 @@ class AuthenticationController extends Controller
             Log::error('Admin Logout failed unexpectedly', ['exception' => $e->getMessage()]);
             $this->response['status'] = false;
             $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
-            $this->response['msg'] = 'Unable to refresh session. Please try again later.';
+            $this->response['msg'] = 'Unable to log out. Please try again later.';
 
             $this->response_code = 500;
 

@@ -14,6 +14,6 @@ Route::group(['as' => "portal.", 'namespace' => $namespace, 'prefix' => "user", 
         include_once app_path("Laravel/Routes/Portal/ProfileManagement.php");
         include_once app_path("Laravel/Routes/Portal/CMS.php");
 
-        Route::get('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);;
+        Route::post('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);
     });
 });

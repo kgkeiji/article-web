@@ -37,11 +37,11 @@ class ProfileController extends Controller
 
         try {
             $admin = auth('admin')->user();
-            $admin->name = strtoupper($request->input('name'));
+            $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
 
             if ($request->filled('password')) {
-                $admin->password = bcrypt($request->input('password'));
+                $admin->password = $request->input('password');
             }
 
             $admin->save();

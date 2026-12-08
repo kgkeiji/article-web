@@ -4,13 +4,13 @@ namespace App\Laravel\Controllers\Api\Backoffice;
 
 use App\Laravel\Controllers\Api\Controller;
 use App\Laravel\Models\Admin;
+use App\Laravel\Requests\Api\Backoffice\AdminManagementDeletedRequest;
+use App\Laravel\Requests\Api\Backoffice\AdminManagementIndexRequest;
 use App\Laravel\Requests\Api\Backoffice\AdminManagementRequest;
-use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
 use App\Laravel\Transformers\AdminTransformer;
 use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -30,16 +30,18 @@ class AdminManagementController extends Controller
         $this->transformer = new TransformerManager;
     }
 
-    public function index(PageRequest $request)
+    public function index(AdminManagementIndexRequest $request)
     {
         try {
-            $admins = Admin::orderBy('updated_at', 'DESC')
+            $admins = Admin::latest('updated_at')
                 ->paginate($request->input('per_page', 10));
 
-            if ($admins->count() === 0) {
+            if ($admins->total() === 0) {
                 $this->response['status'] = false;
                 $this->response['status_code'] = 'ADMIN_LIST';
                 $this->response['msg'] = 'Admin list is empty.';
+                $this->response = array_merge($this->response, $this->response_pagination($admins));
+                $this->response['data'] = [];
                 $this->response_code = 200;
 
                 goto callback;
@@ -76,7 +78,7 @@ class AdminManagementController extends Controller
             $admin = new Admin;
             $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
-            $admin->password = Hash::make($request->input('password'));
+            $admin->password = $request->input('password');
             $admin->save();
 
             DB::commit();
@@ -84,7 +86,7 @@ class AdminManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ADMIN_CREATED';
             $this->response['msg'] = 'Admin was successfully created.';
-            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
             $this->response_code = 201;
 
             goto callback;
@@ -102,14 +104,14 @@ class AdminManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function show(PageRequest $request, $id = null)
+    public function show($id = null)
     {
         $admin = Admin::withoutTrashed()->find($id);
 
         try {
             if (!$admin) {
                 $this->response['status'] = false;
-                $this->response['status_code'] = 'NOT_FOUND';
+                $this->response['status_code'] = 'ADMIN_NOT_FOUND';
                 $this->response['msg'] = 'Admin not found.';
                 $this->response_code = 404;
                 goto callback;
@@ -118,7 +120,7 @@ class AdminManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ADMIN_FOUND';
             $this->response['msg'] = 'Admin retrieved successfully.';
-            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
             $this->response_code = 200;
 
             goto callback;
@@ -139,7 +141,7 @@ class AdminManagementController extends Controller
         $admin = Admin::withoutTrashed()->find($id);
         if (!$admin) {
             $this->response['status'] = false;
-            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['status_code'] = 'ADMIN_NOT_FOUND';
             $this->response['msg'] = 'Admin not found.';
             $this->response_code = 404;
             goto callback;
@@ -150,7 +152,7 @@ class AdminManagementController extends Controller
             $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
             if ($request->filled('password')) {
-                $admin->password = Hash::make($request->input('password'));
+                $admin->password = $request->input('password');
             }
             $admin->save();
 
@@ -158,7 +160,7 @@ class AdminManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ADMIN_UPDATED';
             $this->response['msg'] = "Admin $admin->id was successfully updated.";
-            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
 
             $this->response_code = 200;
             goto callback;
@@ -175,15 +177,31 @@ class AdminManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function destroy(PageRequest $request, $id = null)
+    public function destroy($id = null)
     {
         $admin = Admin::withoutTrashed()->find($id);
 
         if (!$admin) {
             $this->response['status'] = false;
-            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['status_code'] = 'ADMIN_NOT_FOUND';
             $this->response['msg'] = 'Admin not found.';
             $this->response_code = 404;
+            goto callback;
+        }
+
+        if (Admin::withoutTrashed()->count() <= 1) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'LAST_ADMIN_ACCOUNT';
+            $this->response['msg'] = 'The last admin account cannot be deleted.';
+            $this->response_code = 409;
+            goto callback;
+        }
+
+        if ((int)auth('admin_api')->id() === (int)$admin->getKey()) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'CANNOT_DELETE_SELF';
+            $this->response['msg'] = 'You cannot delete your own account.';
+            $this->response_code = 409;
             goto callback;
         }
 
@@ -192,7 +210,7 @@ class AdminManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ADMIN_DELETED';
             $this->response['msg'] = "Admin $admin->id was successfully deleted.";
-            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
             $this->response_code = 200;
             goto callback;
         } catch (Throwable $e) {
@@ -207,7 +225,7 @@ class AdminManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function deleted(PageRequest $request)
+    public function deleted(AdminManagementDeletedRequest $request)
     {
         try {
             $admins = Admin::onlyTrashed()
@@ -215,7 +233,7 @@ class AdminManagementController extends Controller
                 ->paginate($request->input('per_page', 10));
 
             $this->response['status'] = true;
-            $this->response['status_code'] = 'ADMIN_LIST';
+            $this->response['status_code'] = 'DELETED_ADMIN_LIST';
             $this->response['msg'] = 'Archived Admin list.';
             $this->response = array_merge($this->response, $this->response_pagination($admins));
             $this->response['data'] = $this->transformer->transform($admins, new AdminTransformer, 'collection');
@@ -235,7 +253,7 @@ class AdminManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function restore(PageRequest $request, $id = null)
+    public function restore($id = null)
     {
         $admin = Admin::onlyTrashed()->find($id);
 
@@ -253,7 +271,7 @@ class AdminManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ADMIN_RESTORED';
             $this->response['msg'] = 'Admin was successfully restored.';
-            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
             $this->response_code = 200;
 
             goto callback;
