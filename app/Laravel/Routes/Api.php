@@ -6,6 +6,7 @@ $namespace = "App\Laravel\Controllers\Api";
 
 Route::group(['as' => 'api.', 'namespace' => $namespace, 'middleware' => ['api'],], function () {
     Route::get('/', ['as' => 'health', 'uses' => 'SettingController@health']);
+    Route::post('messagge', ['as' => 'messagge', 'uses' => 'MessageController@store']);
     include_once app_path('Laravel/Routes/Api/CMS.php');
 
     include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
