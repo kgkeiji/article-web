@@ -2,6 +2,7 @@
 
 namespace App\Laravel\Controllers\Web;
 
+use App\Laravel\Action\IncrementArticleViewsAction;
 use App\Laravel\Models\CMS\About;
 use App\Laravel\Models\CMS\Contact;
 use App\Laravel\Models\CMS\Home;
@@ -100,7 +101,7 @@ class MainController extends Controller
         return view('web.articles', $this->data);
     }
 
-    public function article(PageRequest $request, $id = null)
+    public function article(PageRequest $request, IncrementArticleViewsAction $incrementViews, $id = null)
     {
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Article Page';
@@ -110,6 +111,8 @@ class MainController extends Controller
             $this->data['article'] = Article::with('user')
                 ->where('is_active', true)
                 ->findOrFail($id);
+
+            $incrementViews($this->data['article']);
         }
 
         return view('web.article', $this->data);
