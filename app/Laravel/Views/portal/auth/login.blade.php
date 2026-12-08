@@ -14,6 +14,32 @@
             background-position: center;
 
         }
+
+        .password-input-wrapper .form-control {
+            padding-right: 3rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            inset-block: 0;
+            right: 0.5rem;
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+            border: 0;
+            background: transparent;
+            color: var(--bs-secondary-color);
+        }
+
+        .password-toggle:hover {
+            color: var(--bs-primary);
+        }
+
+        .password-toggle:focus-visible {
+            border-radius: var(--bs-border-radius);
+            outline: 2px solid var(--bs-primary);
+            outline-offset: -4px;
+        }
     </style>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -66,14 +92,21 @@
                                     <div class="col-12">
                                         <label for="email" class="form-label">Email <span
                                                 class="text-danger">*</span></label>
-                                        <input type="email" class="form-control" name="email" id="email"
-                                            placeholder="name@example.com" required>
+                                        <input class="form-control" name="email" id="email"
+                                            placeholder="name@example.com">
                                     </div>
                                     <div class="col-12">
                                         <label for="password" class="form-label">Password <span
                                                 class="text-danger">*</span></label>
-                                        <input type="password" class="form-control" name="password" id="password"
-                                            value="" required>
+                                        <div class="password-input-wrapper position-relative">
+                                            <input type="password" class="form-control" name="password" id="password"
+                                                value="">
+                                            <button class="password-toggle" type="button" id="passwordToggle"
+                                                aria-label="Show password" aria-controls="password"
+                                                aria-pressed="false">
+                                                <i class="bi bi-eye" id="passwordToggleIcon" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="col-12">
                                         <div class="form-check">
@@ -97,6 +130,21 @@
             </div>
         </div>
     </section>
+    <script>
+        // show password toggle
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("passwordToggle");
+        const passwordToggleIcon = document.getElementById("passwordToggleIcon");
+
+        passwordToggle.addEventListener("click", function() {
+            const isPasswordVisible = passwordInput.type === "password";
+            passwordInput.type = isPasswordVisible ? "text" : "password";
+            passwordToggleIcon.classList.toggle("bi-eye", !isPasswordVisible);
+            passwordToggleIcon.classList.toggle("bi-eye-slash", isPasswordVisible);
+            passwordToggle.setAttribute("aria-label", isPasswordVisible ? "Hide password" : "Show password");
+            passwordToggle.setAttribute("aria-pressed", String(isPasswordVisible));
+        });
+    </script>
 </body>
 
 </html>
