@@ -20,52 +20,90 @@
                     $titleSection = isset($details['title_section'])
                         ? $aboutSections->get($details['title_section'])
                         : null;
+
                     $contentSection = $aboutSections->get($details['content_section']);
+
+                    $hasError = $errors->has('title.' . $section) || $errors->has('answer.' . $section);
+
+                    $collapseId = 'section-' . $section;
                 @endphp
 
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-header bg-white py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                                style="width: 46px; height: 46px; flex-shrink: 0;">
-                                <i class="bi {{ $details['icon'] }} fs-4"></i>
+                <div class="card shadow-sm border-0 mb-3">
+
+                    {{-- Section Header --}}
+                    <div class="card-header bg-white p-0">
+                        <button
+                            class="btn btn-link text-decoration-none text-dark w-100 p-3 d-flex align-items-center justify-content-between text-start {{ $hasError ? '' : 'collapsed' }}"
+                            type="button" data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
+                            aria-expanded="{{ $hasError ? 'true' : 'false' }}" aria-controls="{{ $collapseId }}"
+                            style="box-shadow: none;">
+
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                                    style="width: 46px; height: 46px; flex-shrink: 0;">
+                                    <i class="bi {{ $details['icon'] }} fs-4"></i>
+                                </div>
+
+                                <div>
+                                    <h5 class="fw-semibold mb-1">
+                                        {{ $details['label'] }}
+                                    </h5>
+                                    <p class="text-muted small mb-0">
+                                        {{ $details['description'] }}
+                                    </p>
+
+                                    @if ($hasError)
+                                        <span class="text-danger small fw-semibold">
+                                            <i class="bi bi-exclamation-circle me-1"></i>
+                                            Please check the required fields.
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <h5 class="fw-semibold mb-1">{{ $details['label'] }}</h5>
-                                <p class="text-muted small mb-0">{{ $details['description'] }}</p>
-                            </div>
-                        </div>
+
+                            <i class="bi bi-chevron-down text-secondary collapse-icon"></i>
+                        </button>
                     </div>
 
-                    <div class="card-body p-4">
-                        @if (isset($details['title_section']))
-                            <div class="mb-4">
-                                <label for="title-{{ $section }}" class="form-label fw-semibold">
-                                    Section Title
+                    {{-- Collapsible Form --}}
+                    <div id="{{ $collapseId }}" class="collapse {{ $hasError ? 'show' : '' }}">
+
+                        <div class="card-body p-4">
+
+                            @if (isset($details['title_section']))
+                                <div class="mb-4">
+                                    <label for="title-{{ $section }}" class="form-label fw-semibold">
+                                        Section Title
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="text"
+                                        class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
+                                        name="title[{{ $section }}]" id="title-{{ $section }}"
+                                        placeholder="Enter {{ strtolower($details['label']) }} title"
+                                        value="{{ old('title.' . $section, $titleSection->title ?? $details['title']) }}">
+
+                                    @error('title.' . $section)
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            @endif
+
+                            <div>
+                                <label for="answer-{{ $section }}" class="form-label fw-semibold">
+                                    Section Content
                                     <span class="text-danger">*</span>
                                 </label>
-                                <input type="text"
-                                    class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
-                                    name="title[{{ $section }}]" id="title-{{ $section }}"
-                                    placeholder="Enter {{ strtolower($details['label']) }} title"
-                                    value="{{ old('title.' . $section, $titleSection->title ?? $details['title']) }}">
-                                @error('title.' . $section)
+
+                                <textarea class="form-control editor @error('answer.' . $section) is-invalid @enderror"
+                                    name="answer[{{ $section }}]" id="answer-{{ $section }}" rows="6"
+                                    placeholder="Write your {{ strtolower($details['label']) }} content here...">{{ old('answer.' . $section, $contentSection->content ?? $details['content']) }}</textarea>
+
+                                @error('answer.' . $section)
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                        @endif
 
-                        <div>
-                            <label for="answer-{{ $section }}" class="form-label fw-semibold">
-                                Section Content
-                                <span class="text-danger">*</span>
-                            </label>
-                            <textarea class="form-control editor @error('answer.' . $section) is-invalid @enderror"
-                                name="answer[{{ $section }}]" id="answer-{{ $section }}" rows="6"
-                                placeholder="Write your {{ strtolower($details['label']) }} content here...">{{ old('answer.' . $section, $contentSection->content ?? $details['content']) }}</textarea>
-                            @error('answer.' . $section)
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
                         </div>
                     </div>
                 </div>
@@ -73,15 +111,29 @@
 
             <div class="d-flex justify-content-end mt-4">
                 <button type="submit" class="btn btn-primary px-4 py-2">
-                    <i class="bi bi-check-circle me-2"></i> Save Changes
+                    <i class="bi bi-check-circle me-2"></i>
+                    Save Changes
                 </button>
             </div>
         </form>
     </main>
 @endsection
 
+@section('page-styles')
+    <style>
+        .collapse-icon {
+            transition: transform 0.25s ease;
+        }
+
+        button[aria-expanded="true"] .collapse-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+@endsection
+
 @section('page-scripts')
     <script src="{{ asset('assets/libs/ckeditor5/build/ckeditor.js') }}"></script>
+
     <script>
         document.querySelectorAll('.editor').forEach(editor => {
             ClassicEditor.create(editor, {
