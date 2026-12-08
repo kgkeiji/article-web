@@ -91,6 +91,7 @@
                             @foreach (['all' => 'All', 'featured' => 'Featured', 'recent' => 'Recent'] as $filter => $label)
                                 <a href="{{ route('web.articles', $filter === 'all' ? [] : ['filter' => $filter]) }}"
                                     class="btn {{ $articleFilter === $filter ? 'btn-primary' : 'btn-outline-primary' }}"
+                                    data-article-filter="{{ $filter }}"
                                     @if ($articleFilter === $filter) aria-current="page" @endif>
                                     {{ $label }}
                                 </a>

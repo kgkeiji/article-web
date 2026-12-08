@@ -28,6 +28,7 @@ class Authenticate extends BaseMiddleware
 
             $auth = auth($guard)->setToken($token);
 
+            $auth->forgetUser();
             $auth->payload();
 
             $user = $auth->user();
