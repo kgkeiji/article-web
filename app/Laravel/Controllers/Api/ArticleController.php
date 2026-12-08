@@ -27,22 +27,15 @@ class ArticleController extends Controller
 
     public function index(PageRequest  $request)
     {
-        $per_page = $request->input('per_page', 10);
         $auth = $request->user($this->guard);
 
-        $query = Article::query();
-        if ($request->boolean('trashed')) {
-            $query->onlyTrashed();
-        }
-
-        $articles = $query->where("user_id", $auth->id)
-            ->orderBy('updated_at', "DESC")
-            ->paginate($per_page);
-
+        $articles = Article::where("user_id", $auth->id)
+            ->orderBy('updated_at', 'DESC')
+            ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = TRUE;
-        $this->response['status_code'] = ($request->boolean('trashed') ? 'DELETED_ARTICLE_LIST' : 'ARTICLE_LIST');
-        $this->response['msg'] = ($request->boolean('trashed') ? 'Deleted Article list.' : 'Article list.');
+        $this->response['status_code'] = "ARTICLE_LIST";
+        $this->response['msg'] = "Article list.";
         $this->response = array_merge($this->response, $this->response_pagination($articles));
         $this->response['data'] = $this->transformer->transform($articles, new ArticleTransformer(), 'collection');
         $this->response_code = 200;
@@ -51,9 +44,20 @@ class ArticleController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function show(PageRequest $request)
+    public function show(PageRequest $request, $id = null)
     {
-        $article = $request->get('article_data');
+        $auth = $request->user($this->guard);
+
+        $article = Article::withTrashed()->where("user_id", $auth->id)->find($id);
+
+        if (! $article) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
+            $this->response['msg'] = 'Article not found.';
+            $this->response_code = 404;
+
+            goto callback;
+        }
 
         $this->response['status'] = TRUE;
         $this->response['status_code'] = "ARTICLE_DETAIL";
@@ -111,10 +115,20 @@ class ArticleController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function update(ArticleRequest $request)
+    public function update(ArticleRequest $request, $id = null)
     {
         $auth = $request->user($this->guard);
-        $article = $request->get('article_data');
+
+        $article = Article::where("user_id", $auth->id)->find($id);
+
+        if (! $article) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
+            $this->response['msg'] = 'Article not found.';
+            $this->response_code = 404;
+
+            goto callback;
+        }
 
         DB::beginTransaction();
         try {
@@ -163,12 +177,24 @@ class ArticleController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function destroy(PageRequest $request)
+    public function destroy(PageRequest $request, $id = null)
     {
-        $article = $request->get('article_data');
+        $auth = $request->user($this->guard);
+
+        $article = Article::where("user_id", $auth->id)->find($id);
+
+        if (! $article) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
+            $this->response['msg'] = 'Article not found.';
+            $this->response_code = 404;
+
+            goto callback;
+        }
 
         DB::beginTransaction();
         try {
+
             $article->delete();
 
             DB::commit();
@@ -194,9 +220,40 @@ class ArticleController extends Controller
         return response()->json($this->api_response($this->response), $this->response_code);
     }
 
-    public function restore(PageRequest $request)
+    public function deleted(PageRequest  $request)
     {
-        $article = $request->get('article_data');
+        $auth = $request->user($this->guard);
+
+        $articles = Article::onlyTrashed()
+            ->where("user_id", $auth->id)
+            ->orderBy('updated_at', 'DESC')
+            ->paginate($request->input('per_page', 10));
+
+        $this->response['status'] = TRUE;
+        $this->response['status_code'] = "DELETED_ARTICLE_LIST";
+        $this->response['msg'] = "Deleted Article list.";
+        $this->response = array_merge($this->response, $this->response_pagination($articles));
+        $this->response['data'] = $this->transformer->transform($articles, new ArticleTransformer(), 'collection');
+        $this->response_code = 200;
+
+        callback:
+        return response()->json($this->api_response($this->response), $this->response_code);
+    }
+
+    public function restore(PageRequest $request, $id = null)
+    {
+        $auth = $request->user($this->guard);
+
+        $article = Article::onlyTrashed()->where("user_id", $auth->id)->find($id);
+
+        if (! $article) {
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
+            $this->response['msg'] = 'Article not found.';
+            $this->response_code = 404;
+
+            goto callback;
+        }
 
         DB::beginTransaction();
         try {

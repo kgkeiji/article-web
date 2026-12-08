@@ -26,19 +26,13 @@ class AboutController extends Controller
 
     public function index(PageRequest $request)
     {
-        $per_page = $request->input('per_page', 10);
-
-        $query = Page::query();
-
-        if ($request->boolean('trashed')) {
-            $query->onlyTrashed();
-        }
-
-        $about = $query->where('page_type', 'about')->orderBy('position')->paginate($per_page);
+        $about = Page::where('page_type', 'about')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
-        $this->response['status_code'] = ($request->boolean('trashed') ? 'DELETED_ABOUT_PAGE_SECTION_LIST' : 'ABOUT_PAGE_SECTION_LIST');
-        $this->response['msg'] = ($request->boolean('trashed') ? 'Deleted about page section list.' : 'About page section list.');
+        $this->response['status_code'] =   'ABOUT_PAGE_SECTION_LIST';
+        $this->response['msg'] =  'About page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($about));
         $this->response['data'] = $this->transformer->transform($about, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -192,6 +186,25 @@ class AboutController extends Controller
 
             goto callback;
         }
+
+        callback:
+        return response()->json($this->api_response($this->response), $this->response_code);
+    }
+
+    public function deleted(PageRequest  $request)
+    {
+
+        $about = Page::onlyTrashed()
+            ->where('page_type', 'about')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
+
+        $this->response['status'] = TRUE;
+        $this->response['status_code'] = "DELETED_ABOUT_PAGE_SECTION_LIST";
+        $this->response['msg'] = "Deleted about page section list.";
+        $this->response = array_merge($this->response, $this->response_pagination($about));
+        $this->response['data'] = $this->transformer->transform($about, new PageTransformer(), 'collection');
+        $this->response_code = 200;
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);

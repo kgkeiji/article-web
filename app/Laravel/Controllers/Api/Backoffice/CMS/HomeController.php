@@ -26,19 +26,13 @@ class HomeController extends Controller
 
     public function index(PageRequest $request)
     {
-        $per_page = $request->input('per_page', 10);
-
-        $query = Page::query();
-
-        if ($request->boolean('trashed')) {
-            $query->onlyTrashed();
-        }
-
-        $home = $query->where('page_type', 'home')->orderBy('position')->paginate($per_page);
+        $home = Page::where('page_type', 'home')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
-        $this->response['status_code'] = ($request->boolean('trashed') ? 'DELETED_HOME_PAGE_SECTION_LIST' : 'HOME_PAGE_SECTION_LIST');
-        $this->response['msg'] = ($request->boolean('trashed') ? 'Deleted home page section list.' : 'Home page section list.');
+        $this->response['status_code'] = 'HOME_PAGE_SECTION_LIST';
+        $this->response['msg'] =  'Home page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($home));
         $this->response['data'] = $this->transformer->transform($home, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -201,6 +195,25 @@ class HomeController extends Controller
 
             goto callback;
         }
+
+        callback:
+        return response()->json($this->api_response($this->response), $this->response_code);
+    }
+
+    public function deleted(PageRequest  $request)
+    {
+
+        $home = Page::onlyTrashed()
+            ->where('page_type', 'home')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
+
+        $this->response['status'] = TRUE;
+        $this->response['status_code'] = "DELETED_HOME_PAGE_SECTION_LIST";
+        $this->response['msg'] = "Deleted home page section list.";
+        $this->response = array_merge($this->response, $this->response_pagination($home));
+        $this->response['data'] = $this->transformer->transform($home, new PageTransformer(), 'collection');
+        $this->response_code = 200;
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);
