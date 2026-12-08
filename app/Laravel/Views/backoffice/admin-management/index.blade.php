@@ -40,8 +40,8 @@
                                         <div class="d-inline-flex gap-1 position-relative z-2">
                                             <a href="{{ route('backoffice.admin_management.edit', $record->id) }}"
                                                 class="btn btn-primary btn-sm">Edit</a>
-                                            <form action="{{ route('backoffice.admin_management.delete', $record->id) }}"
-                                                method="GET" class="delete-form d-inline">
+                                            <form action="{{ route('backoffice.admin-management.delete', $record->id) }}"
+                                                method="POST" class="delete-form d-inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                             </form>

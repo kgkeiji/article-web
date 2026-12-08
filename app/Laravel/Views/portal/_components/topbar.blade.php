@@ -55,12 +55,15 @@
 
                 {{-- Logout --}}
                 <li>
-                    <a href="{{ route('portal.logout') }}" id="logoutBtn"
-                        class="dropdown-item text-danger rounded d-flex align-items-center gap-2 py-2">
+                    <form action="{{ route('portal.logout') }}" method="POST" id="logoutForm">
+                        @csrf
+                        <button type="submit" id="logoutBtn"
+                            class="dropdown-item text-danger rounded d-flex align-items-center gap-2 py-2">
 
-                        <i class="bi bi-box-arrow-right"></i>
-                        Logout
-                    </a>
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </button>
+                    </form>
                 </li>
 
             </ul>

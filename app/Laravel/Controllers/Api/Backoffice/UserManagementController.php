@@ -4,13 +4,13 @@ namespace App\Laravel\Controllers\Api\Backoffice;
 
 use App\Laravel\Controllers\Api\Controller;
 use App\Laravel\Models\User;
+use App\Laravel\Requests\Api\Backoffice\UserManagementDeletedRequest;
+use App\Laravel\Requests\Api\Backoffice\UserManagementIndexRequest;
 use App\Laravel\Requests\Api\Backoffice\UserManagementRequest;
-use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
 use App\Laravel\Transformers\TransformerManager;
 use App\Laravel\Transformers\UserTransformer;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -30,16 +30,18 @@ class UserManagementController extends Controller
         $this->transformer = new TransformerManager;
     }
 
-    public function index(PageRequest $request)
+    public function index(UserManagementIndexRequest $request)
     {
         try {
-            $users = User::orderBy('updated_at', 'DESC')
+            $users = User::latest('updated_at')
                 ->paginate($request->input('per_page', 10));
 
-            if ($users->count() === 0) {
+            if ($users->total() === 0) {
                 $this->response['status'] = false;
                 $this->response['status_code'] = 'USER_LIST';
                 $this->response['msg'] = 'User list is empty.';
+                $this->response = array_merge($this->response, $this->response_pagination($users));
+                $this->response['data'] = [];
                 $this->response_code = 200;
 
                 goto callback;
@@ -76,7 +78,7 @@ class UserManagementController extends Controller
             $user = new User;
             $user->name = $request->input('name');
             $user->email = strtolower($request->input('email'));
-            $user->password = Hash::make($request->input('password'));
+            $user->password = $request->input('password');
             $user->save();
 
             DB::commit();
@@ -84,7 +86,7 @@ class UserManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'USER_CREATED';
             $this->response['msg'] = 'User was successfully created.';
-            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
             $this->response_code = 201;
 
             goto callback;
@@ -102,14 +104,14 @@ class UserManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function show(PageRequest $request, $id = null)
+    public function show($id = null)
     {
         $user = User::withoutTrashed()->find($id);
 
         try {
             if (!$user) {
                 $this->response['status'] = false;
-                $this->response['status_code'] = 'NOT_FOUND';
+                $this->response['status_code'] = 'USER_NOT_FOUND';
                 $this->response['msg'] = 'User not found.';
                 $this->response_code = 404;
                 goto callback;
@@ -118,7 +120,7 @@ class UserManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'USER_FOUND';
             $this->response['msg'] = 'User retrieved successfully.';
-            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
             $this->response_code = 200;
 
             goto callback;
@@ -139,7 +141,7 @@ class UserManagementController extends Controller
         $user = User::withoutTrashed()->find($id);
         if (!$user) {
             $this->response['status'] = false;
-            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['status_code'] = 'USER_NOT_FOUND';
             $this->response['msg'] = 'User not found.';
             $this->response_code = 404;
             goto callback;
@@ -150,7 +152,7 @@ class UserManagementController extends Controller
             $user->name = $request->input('name');
             $user->email = strtolower($request->input('email'));
             if ($request->filled('password')) {
-                $user->password = Hash::make($request->input('password'));
+                $user->password = $request->input('password');
             }
             $user->save();
 
@@ -158,7 +160,7 @@ class UserManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'USER_UPDATED';
             $this->response['msg'] = "User $user->id was successfully updated.";
-            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
 
             $this->response_code = 200;
             goto callback;
@@ -175,13 +177,13 @@ class UserManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function destroy(PageRequest $request, $id = null)
+    public function destroy($id = null)
     {
         $user = User::withoutTrashed()->find($id);
 
         if (!$user) {
             $this->response['status'] = false;
-            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['status_code'] = 'USER_NOT_FOUND';
             $this->response['msg'] = 'User not found.';
             $this->response_code = 404;
             goto callback;
@@ -192,7 +194,7 @@ class UserManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'USER_DELETED';
             $this->response['msg'] = "User $user->id was successfully deleted.";
-            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
             $this->response_code = 200;
             goto callback;
         } catch (Throwable $e) {
@@ -207,7 +209,7 @@ class UserManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function deleted(PageRequest $request)
+    public function deleted(UserManagementDeletedRequest $request)
     {
         try {
             $users = User::onlyTrashed()
@@ -215,7 +217,7 @@ class UserManagementController extends Controller
                 ->paginate($request->input('per_page', 10));
 
             $this->response['status'] = true;
-            $this->response['status_code'] = 'USER_LIST';
+            $this->response['status_code'] = 'DELETED_USER_LIST';
             $this->response['msg'] = 'Archived User list.';
             $this->response = array_merge($this->response, $this->response_pagination($users));
             $this->response['data'] = $this->transformer->transform($users, new UserTransformer, 'collection');
@@ -235,7 +237,7 @@ class UserManagementController extends Controller
         return $this->respond($this->response, $this->response_code);
     }
 
-    public function restore(PageRequest $request, $id = null)
+    public function restore($id = null)
     {
         $user = User::onlyTrashed()->find($id);
 
@@ -253,7 +255,7 @@ class UserManagementController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'USER_RESTORED';
             $this->response['msg'] = 'User was successfully restored.';
-            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
             $this->response_code = 200;
 
             goto callback;
