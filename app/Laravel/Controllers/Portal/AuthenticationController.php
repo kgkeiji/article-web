@@ -22,6 +22,12 @@ class AuthenticationController extends Controller
         return view('portal.auth.login', $this->data);
     }
 
+    public function register(PageRequest $request)
+    {
+        $this->data['page_title'] = "Register Page";
+        return view('portal.auth.register', $this->data);
+    }
+
     public function authenticate(PageRequest $request)
     {
         $credentials = $request->only("email", "password");
@@ -36,13 +42,7 @@ class AuthenticationController extends Controller
             return redirect()->route('portal.profile.show');
         }
     }
-
-    public function register(PageRequest $request)
-    {
-        $this->data['page_title'] = "Register Page";
-        return view('portal.auth.register', $this->data);
-    }
-
+    
     public function store(UserAccountRequest $request)
     {
         DB::beginTransaction();

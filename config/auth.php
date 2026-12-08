@@ -44,15 +44,11 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
-        'user' => [
-            'driver' => 'session',
-            'provider' => 'user',
-        ],
         'api' => [
             'driver' => 'jwt',
             'provider' => 'users',
         ],
-        'admin-api' => [
+        'admin_api' => [
             'driver' => 'jwt',
             'provider' => 'admins',
         ],
@@ -82,17 +78,10 @@ return [
             'model' => env('AUTH_MODEL', \App\Laravel\Models\User::class),
 
         ],
-
-        'user' => [
-            'driver' => 'eloquent',
-            'model' => \App\Laravel\Models\User::class,
-        ],
-
         'admins' => [
             'driver' => 'eloquent',
             'model' => \App\Laravel\Models\Admin::class,
         ],
-
     ],
 
     /*

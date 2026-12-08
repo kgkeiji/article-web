@@ -13,9 +13,7 @@ class UserTransformer extends TransformerAbstract{
     public function transform(User $user) {
         return [
             'user_id' => $user->id ?: 0,
-
             'name' => $user->name ?: "",
-
             'email' => $user->email ?:"",
             'date_registered' => $this->date_response($user->created_at),
             'avatar' => $this->image_response($user->directory,$user->filename)
