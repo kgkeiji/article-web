@@ -7,8 +7,10 @@ use App\Laravel\Models\CMS\Contact;
 use App\Laravel\Models\CMS\Home;
 use App\Laravel\Models\Article;
 use App\Laravel\Models\ContactMessage;
+use App\Laravel\Requests\MessageRequest;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MainController extends Controller
 {
@@ -47,20 +49,30 @@ class MainController extends Controller
         return view('web.contact', $this->data);
     }
 
-    public function submitContact(Request $request)
+    public function submitContact(MessageRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'subject' => ['required', 'string', 'max:255'],
-            'message' => ['required', 'string'],
-        ]);
 
-        ContactMessage::create($validated);
+        DB::beginTransaction();
 
-        return redirect()->route('web.contact')
-            ->with('notification-status', 'success')
-            ->with('notification-msg', 'Your message has been sent.');
+        try {
+            $message = new ContactMessage();
+            $message->name = $request->input('name');
+            $message->email = $request->input('email');
+            $message->subject = $request->input('subject');
+            $message->message = $request->input('message');
+            $message->save();
+
+            DB::commit();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Message successfully submitted.');
+            return redirect()->back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->back();
+        }
     }
 
     public function articles(PageRequest $request)
@@ -73,8 +85,8 @@ class MainController extends Controller
 
         $articles = Article::with('user')
             ->where('is_active', true)
-            ->when($filter === 'featured', fn ($query) => $query->where('is_featured', true))
-            ->when($filter === 'recent', fn ($query) => $query->where('is_featured', false))
+            ->when($filter === 'featured', fn($query) => $query->where('is_featured', true))
+            ->when($filter === 'recent', fn($query) => $query->where('is_featured', false))
             ->latest();
 
         $this->data['articles'] = $articles->paginate(10)->withQueryString();
