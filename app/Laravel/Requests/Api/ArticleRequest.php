@@ -8,7 +8,7 @@ class ArticleRequest extends ApiRequestManager
 {
     public function rules(): array
     {
-        $presence = $this->input('article_data') ? 'sometimes' : 'required';
+        $presence = $this->route('id') ? 'sometimes' : 'required';
 
         return [
             'image'   => [$presence, 'image', 'mimes:jpeg,jpg,png', 'max:5000'],
