@@ -80,7 +80,7 @@ class UserManagementController extends Controller
     {
         $user = User::find($id);
 
-        if (! $user) {
+        if (!$user) {
             return $this->notFound('USER_NOT_FOUND', 'User not found.');
         }
 
@@ -99,7 +99,7 @@ class UserManagementController extends Controller
     {
         $user = User::find($id);
 
-        if (! $user) {
+        if (!$user) {
             return $this->notFound('USER_NOT_FOUND', 'User not found.');
         }
 
@@ -135,7 +135,7 @@ class UserManagementController extends Controller
     {
         $user = User::find($id);
 
-        if (! $user) {
+        if (!$user) {
             return $this->notFound('USER_NOT_FOUND', 'User not found.');
         }
 
@@ -173,7 +173,7 @@ class UserManagementController extends Controller
     {
         $user = User::onlyTrashed()->find($id);
 
-        if (! $user) {
+        if (!$user) {
             return $this->notFound('DELETED_USER_NOT_FOUND', 'Deleted user not found.');
         }
 
@@ -210,10 +210,5 @@ class UserManagementController extends Controller
             'msg' => 'Server error. Please try again later.',
         ];
         $this->response_code = 500;
-    }
-
-    private function respond()
-    {
-        return response()->json($this->api_response($this->response), $this->response_code);
     }
 }
