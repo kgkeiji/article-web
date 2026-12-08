@@ -4,9 +4,25 @@ namespace App\Laravel\Requests\Backoffice;
 
 use App\Laravel\Requests\RequestManager;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserManagementRequest extends RequestManager
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('name')) {
+            $this->merge([
+                'name' => strtoupper((string) $this->input('name')),
+            ]);
+        }
+
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim((string) $this->input('email'))),
+            ]);
+        }
+    }
+
     public function rules()
     {
         $emailRule = Rule::unique('user', 'email');
@@ -14,27 +30,34 @@ class UserManagementRequest extends RequestManager
             $emailRule->ignore($id);
         }
 
-        $rules = [
-            'name' => 'required|string|max:255',
-            'email' => ['required', 'email', $emailRule],
+        return [
+            'name' => 'required|string|min:2|max:255',
+            'email' => ['required', 'string', 'max:255', 'email', $emailRule],
+            'password' => [
+                $this->route('id') === null ? 'required' : 'nullable',
+                'string',
+                Password::min(8)->max(255)->letters()->numbers(),
+                'confirmed',
+            ],
         ];
-
-        if ($this->route()->getActionMethod() === 'store') {
-            $rules['password'] = 'required|string|min:8|confirmed';
-        }
-
-        return $rules;
     }
 
     public function messages()
     {
         return [
             'name.required' => 'Name is required.',
+            'name.min' => 'Name must be at least 2 characters long.',
+            'name.max' => 'Name must not exceed 255 characters.',
             'email.required' => 'Email address is required.',
+            'email.string' => 'Email address must be text.',
+            'email.max' => 'Please provide a valid email address.',
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email is already registered.',
             'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters long.',
+            'password.string' => 'Password must be text.',
+            'password.max' => 'Password must not exceed 255 characters.',
+            'password.letters' => 'Password must contain at least one letter.',
+            'password.numbers' => 'Password must contain at least one number.',
             'password.confirmed' => 'Password does not match.',
         ];
     }

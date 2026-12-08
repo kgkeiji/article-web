@@ -237,7 +237,7 @@
                     cancelButtonText: 'Cancel'
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        window.location.href = logoutBtn.href;
+                        document.getElementById('logoutForm').submit();
                     }
                 });
             });

@@ -1,15 +1,23 @@
 <?php
 
-
 namespace App\Laravel\Requests;
 
 class AuthenticationRequest extends RequestManager
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim((string) $this->input('email'))),
+            ]);
+        }
+    }
+
     public function rules()
     {
         return [
             'email'    => ['bail', 'required', 'string', 'max:255', 'email:rfc'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
         ];
     }
 
@@ -23,6 +31,7 @@ class AuthenticationRequest extends RequestManager
 
             'password.required' => 'Password is required.',
             'password.string'   => 'Password must be text.',
+            'password.max'      => 'Password must not exceed 255 characters.',
         ];
     }
 }

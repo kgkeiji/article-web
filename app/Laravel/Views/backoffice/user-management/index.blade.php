@@ -54,10 +54,9 @@
                                                 </a>
                                                 <form
                                                     action="{{ route('backoffice.user-management.delete', $record->id) }}"
-                                                    method="GET" class="delete-form d-inline">
+                                                    method="POST" class="delete-form d-inline">
 
                                                     @csrf
-                                                    @method('DELETE')
 
                                                     <button type="submit" class="submit-btn btn btn-danger btn-sm"
                                                         title="Delete Account">
