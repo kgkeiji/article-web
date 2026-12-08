@@ -3,7 +3,7 @@
 Route::group(['prefix' => 'admin-management', 'as' => 'admin_management.'], function () {
     Route::get('/', ['as' => 'index', 'uses' => 'AdminManagementController@index']);
     Route::get('create', ['as' => 'create', 'uses' => 'AdminManagementController@create']);
-    Route::post('create', ['as' => 'store', 'uses' => 'AdminManagementController@store']);
+    Route::post('create', ['uses' => 'AdminManagementController@store']);
     Route::get('show/{id}', ['as' => 'show', 'uses' => 'AdminManagementController@show']);
 
     Route::post('delete/{id}', ['as' => 'delete', 'uses' => 'AdminManagementController@delete']);

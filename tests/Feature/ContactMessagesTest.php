@@ -16,7 +16,7 @@ test('contact form stores messages and redirects with a confirmation', function 
 
     $this->get(route('web.contact'))->assertOk();
 
-    $this->post(route('web.contact.store'), $message)
+    $this->post(route('web.contact'), $message)
         ->assertRedirect(route('web.contact'))
         ->assertSessionHas('notification-msg', 'Your message has been sent.');
 
@@ -25,7 +25,7 @@ test('contact form stores messages and redirects with a confirmation', function 
 
 test('contact form validates required and valid email fields', function () {
     $this->from(route('web.contact'))
-        ->post(route('web.contact.store'), [
+        ->post(route('web.contact'), [
             'name' => '',
             'email' => 'not-an-email',
             'subject' => '',

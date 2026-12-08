@@ -11,7 +11,7 @@
         </div>
 
         <div class="card shadow-sm border-0">
-            <form action="{{ route('portal.articles.update', $article->id) }}" method="POST"
+            <form action="" method="POST"
                 enctype="multipart/form-data">
                 @csrf
                 <div class="card-body p-4">

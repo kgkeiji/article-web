@@ -14,7 +14,7 @@
             <div class="row justify-content-center">
                 <div class="col-12 col-lg-8 col-xl-7">
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                        <form action="{{ route('backoffice.user-management.update', $record->id) }}" method="POST">
+                        <form action="" method="POST">
                             @csrf
 
                             <div class="card-body p-3 p-md-4">
