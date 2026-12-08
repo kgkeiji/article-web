@@ -24,7 +24,8 @@
                                         class="featured-card d-flex flex-column flex-md-row text-decoration-none">
                                         @if ($article->filename && $article->directory)
                                             <img src="{{ rtrim($article->directory, '/') . '/' . $article->filename }}"
-                                                alt="{{ $article->name }}" class="featured-card-image">
+                                                alt="{{ $article->name }}" class="featured-card-image"
+                                                onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
                                         @else
                                             <img src="{{ asset('assets/images/diorama.png') }}"
                                                 alt="Creative digital landscape" class="featured-card-image">

@@ -9,9 +9,9 @@ class ArticleRequest extends RequestManager
     public function rules()
     {
         $rules = [
-            'name' => "required|between:2,30|regex:/^[A-Za-z0-9'-. \s]+$/",
-            'description' => "required|min:2",
-            'image' => "nullable|image|mimes:jpeg,jpg,png|max:5000",
+            'name' => "required|between:8,20|regex:/^[A-Za-z0-9'-. \s]+$/",
+            'description' => "required|min:20|max:15000",
+            'image' => "required|image|mimes:jpeg,jpg,png|max:5000",
         ];
 
         if ($this->route('id') !== null) {
@@ -26,7 +26,9 @@ class ArticleRequest extends RequestManager
         return [
             'required'    => "Field is required.",
             'name.regex' => "Invalid article title.",
-            'name.between' => "Article title should be between 2 to 30 characters only.",
+            'name.between' => "Article title should be between 8 to 20 characters only.",
+            'description.min' => "Article content must be at least 20 characters.",
+            'description.max' => "Article content must not exceed 15000 characters.",
             'image.mimes' => "Invalid image format.",
             'max' => "Maximum file size is 5MB.",
         ];
