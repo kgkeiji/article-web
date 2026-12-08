@@ -80,7 +80,7 @@ class AdminManagementController extends Controller
     {
         $admin = Admin::find($id);
 
-        if (! $admin) {
+        if (!$admin) {
             return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
         }
 
@@ -99,7 +99,7 @@ class AdminManagementController extends Controller
     {
         $admin = Admin::find($id);
 
-        if (! $admin) {
+        if (!$admin) {
             return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
         }
 
@@ -135,7 +135,7 @@ class AdminManagementController extends Controller
     {
         $admin = Admin::find($id);
 
-        if (! $admin) {
+        if (!$admin) {
             return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
         }
 
@@ -173,7 +173,7 @@ class AdminManagementController extends Controller
     {
         $admin = Admin::onlyTrashed()->find($id);
 
-        if (! $admin) {
+        if (!$admin) {
             return $this->notFound('DELETED_ADMIN_NOT_FOUND', 'Deleted admin not found.');
         }
 
@@ -210,10 +210,5 @@ class AdminManagementController extends Controller
             'msg' => 'Server error. Please try again later.',
         ];
         $this->response_code = 500;
-    }
-
-    private function respond()
-    {
-        return response()->json($this->api_response($this->response), $this->response_code);
     }
 }

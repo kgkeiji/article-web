@@ -2,7 +2,7 @@
 
 namespace App\Laravel\Controllers\Api\Backoffice\CMS;
 
-use App\Laravel\Controllers\Api\Controller as BaseController;
+use App\Laravel\Controllers\Api\CMSController;
 use App\Laravel\Requests\Api\Backoffice\SectionRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-abstract class SectionController extends BaseController
+abstract class SectionController extends CMSController
 {
     use ResponseGenerator;
 
@@ -77,7 +77,7 @@ abstract class SectionController extends BaseController
     {
         $record = $this->find_record($id);
 
-        if (! $record) {
+        if (!$record) {
             return $this->not_found('CMS_CONTENT_NOT_FOUND', 'CMS content not found.');
         }
 
@@ -93,7 +93,7 @@ abstract class SectionController extends BaseController
     {
         $existing = $this->find_record($id);
 
-        if (! $existing) {
+        if (!$existing) {
             return $this->not_found('CMS_CONTENT_NOT_FOUND', 'CMS content not found.');
         }
 
@@ -137,7 +137,7 @@ abstract class SectionController extends BaseController
     {
         $record = $this->find_record($id);
 
-        if (! $record) {
+        if (!$record) {
             return $this->not_found('CMS_CONTENT_NOT_FOUND', 'CMS content not found.');
         }
 
@@ -173,7 +173,7 @@ abstract class SectionController extends BaseController
             ->whereIn('section', $this->sections)
             ->find($id);
 
-        if (! $record) {
+        if (!$record) {
             return $this->not_found('DELETED_CMS_CONTENT_NOT_FOUND', 'Deleted CMS content not found.');
         }
 
@@ -234,8 +234,5 @@ abstract class SectionController extends BaseController
         ], 500);
     }
 
-    private function respond(array $response, int $statusCode = 200)
-    {
-        return response()->json($this->api_response($response), $statusCode);
-    }
+    
 }
