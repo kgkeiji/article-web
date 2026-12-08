@@ -19,9 +19,9 @@ class AdminSeeder extends Seeder
         // User::factory(10)->create();
 
         DB::table('admin')->insert([
-            'email' => 'admin@gmail.com',
+            'email' => env('ADMIN_EMAIL') ?: 'admin@gmail.com',
             'name' => 'Administrator',
-            'password' => Hash::make('password'),
+            'password' => Hash::make(env('ADMIN_PASSWORD') ?: 'password'),
         ]);
     }
 }

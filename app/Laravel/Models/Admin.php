@@ -39,7 +39,7 @@ class Admin extends Authenticatable implements JWTSubject
      *
      * @var array
      */
-    protected $hidden = [];
+    protected $hidden = ['password', 'remember_token'];
 
     /**
      * The attributes that created within the model.
