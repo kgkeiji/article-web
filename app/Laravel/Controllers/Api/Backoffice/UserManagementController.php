@@ -32,19 +32,40 @@ class UserManagementController extends Controller
 
     public function index(PageRequest $request)
     {
-        $users = User::orderBy('updated_at', 'DESC')
-            ->paginate($request->input('per_page', 10));
+        try {
+            $users = User::orderBy('updated_at', 'DESC')
+                ->paginate($request->input('per_page', 10));
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'USER_LIST',
-            'msg' => 'User list.',
-        ];
-        $this->response = array_merge($this->response, $this->response_pagination($users));
-        $this->response['data'] = $this->transformer->transform($users, new UserTransformer, 'collection');
-        $this->response_code = 200;
+            if ($users->count() === 0) {
+                $this->response['status'] = false;
+                $this->response['status_code'] = 'USER_LIST';
+                $this->response['msg'] = 'User list is empty.';
+                $this->response_code = 200;
 
-        return $this->respond();
+                goto callback;
+            }
+
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_LIST';
+            $this->response['msg'] = 'User list.';
+            $this->response = array_merge($this->response, $this->response_pagination($users));
+            $this->response['data'] = $this->transformer->transform($users, new UserTransformer, 'collection');
+
+            $this->response_code = 200;
+
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('User list failed unexpectedly', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch users. Please try again later.';
+            $this->response_code = 500;
+
+            goto callback;
+        }
+
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function store(UserManagementRequest $request)
@@ -60,51 +81,71 @@ class UserManagementController extends Controller
 
             DB::commit();
 
-            $this->response = [
-                'status' => true,
-                'status_code' => 'USER_CREATED',
-                'msg' => 'User was successfully created.',
-                'data' => $this->transformer->transform($user, new UserTransformer, 'item'),
-            ];
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_CREATED';
+            $this->response['msg'] = 'User was successfully created.';
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
             $this->response_code = 201;
+
+            goto callback;
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to create user account.', ['exception' => $e]);
-            $this->setServerError();
-        }
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to create user. Please try again later.';
+            $this->response_code = 500;
 
-        return $this->respond();
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function show(PageRequest $request, $id = null)
     {
-        $user = User::find($id);
+        $user = User::withoutTrashed()->find($id);
 
-        if (!$user) {
-            return $this->notFound('USER_NOT_FOUND', 'User not found.');
+        try {
+            if (!$user) {
+                $this->response['status'] = false;
+                $this->response['status_code'] = 'NOT_FOUND';
+                $this->response['msg'] = 'User not found.';
+                $this->response_code = 404;
+                goto callback;
+            }
+
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_FOUND';
+            $this->response['msg'] = 'User retrieved successfully.';
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response_code = 200;
+
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to fetch user account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch user. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
         }
-
-        $this->response = [
-            'status' => true,
-            'status_code' => 'USER_DETAIL',
-            'msg' => 'User detail.',
-            'data' => $this->transformer->transform($user, new UserTransformer, 'item'),
-        ];
-        $this->response_code = 200;
-
-        return $this->respond();
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function update(UserManagementRequest $request, $id = null)
     {
-        $user = User::find($id);
-
+        $user = User::withoutTrashed()->find($id);
         if (!$user) {
-            return $this->notFound('USER_NOT_FOUND', 'User not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['msg'] = 'User not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
         DB::beginTransaction();
-
         try {
             $user->name = $request->input('name');
             $user->email = strtolower($request->input('email'));
@@ -114,59 +155,84 @@ class UserManagementController extends Controller
             $user->save();
 
             DB::commit();
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_UPDATED';
+            $this->response['msg'] = "User $user->id was successfully updated.";
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
 
-            $this->response = [
-                'status' => true,
-                'status_code' => 'USER_UPDATED',
-                'msg' => 'User was successfully updated.',
-                'data' => $this->transformer->transform($user, new UserTransformer, 'item'),
-            ];
             $this->response_code = 200;
+            goto callback;
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to update user account.', ['exception' => $e]);
-            $this->setServerError();
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to update user. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
         }
-
-        return $this->respond();
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function destroy(PageRequest $request, $id = null)
     {
-        $user = User::find($id);
+        $user = User::withoutTrashed()->find($id);
 
         if (!$user) {
-            return $this->notFound('USER_NOT_FOUND', 'User not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['msg'] = 'User not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
-        $user->delete();
-
-        $this->response = [
-            'status' => true,
-            'status_code' => 'USER_DELETED',
-            'msg' => 'User was successfully deleted.',
-        ];
-        $this->response_code = 200;
-
-        return $this->respond();
+        try {
+            $user->delete();
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_DELETED';
+            $this->response['msg'] = "User $user->id was successfully deleted.";
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response_code = 200;
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to delete user account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to delete user. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function deleted(PageRequest $request)
     {
-        $users = User::onlyTrashed()
-            ->orderBy('deleted_at', 'DESC')
-            ->paginate($request->input('per_page', 10));
+        try {
+            $users = User::onlyTrashed()
+                ->latest('deleted_at')
+                ->paginate($request->input('per_page', 10));
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'DELETED_USER_LIST',
-            'msg' => 'Deleted user list.',
-        ];
-        $this->response = array_merge($this->response, $this->response_pagination($users));
-        $this->response['data'] = $this->transformer->transform($users, new UserTransformer, 'collection');
-        $this->response_code = 200;
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_LIST';
+            $this->response['msg'] = 'Archived User list.';
+            $this->response = array_merge($this->response, $this->response_pagination($users));
+            $this->response['data'] = $this->transformer->transform($users, new UserTransformer, 'collection');
+            $this->response_code = 200;
 
-        return $this->respond();
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to fetch deleted user list.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch users. Please try again later.';
+            $this->response_code = 500;
+
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function restore(PageRequest $request, $id = null)
@@ -174,41 +240,33 @@ class UserManagementController extends Controller
         $user = User::onlyTrashed()->find($id);
 
         if (!$user) {
-            return $this->notFound('DELETED_USER_NOT_FOUND', 'Deleted user not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'DELETED_USER_NOT_FOUND';
+            $this->response['msg'] = 'Deleted user not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
-        $user->restore();
+        try {
+            $user->restore();
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'USER_RESTORED',
-            'msg' => 'User was successfully restored.',
-            'data' => $this->transformer->transform($user, new UserTransformer, 'item'),
-        ];
-        $this->response_code = 200;
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'USER_RESTORED';
+            $this->response['msg'] = 'User was successfully restored.';
+            $this->response['data'] = $this->transformer->transform($user, new UserTransformer, 'item');
+            $this->response_code = 200;
 
-        return $this->respond();
-    }
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to restore user account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to restore user. Please try again later.';
+            $this->response_code = 500;
 
-    private function notFound($statusCode, $message)
-    {
-        $this->response = [
-            'status' => false,
-            'status_code' => $statusCode,
-            'msg' => $message,
-        ];
-        $this->response_code = 404;
-
-        return $this->respond();
-    }
-
-    private function setServerError()
-    {
-        $this->response = [
-            'status' => false,
-            'status_code' => 'SERVER_ERROR',
-            'msg' => 'Server error. Please try again later.',
-        ];
-        $this->response_code = 500;
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 }

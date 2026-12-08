@@ -32,19 +32,40 @@ class AdminManagementController extends Controller
 
     public function index(PageRequest $request)
     {
-        $admins = Admin::orderBy('updated_at', 'DESC')
-            ->paginate($request->input('per_page', 10));
+        try {
+            $admins = Admin::orderBy('updated_at', 'DESC')
+                ->paginate($request->input('per_page', 10));
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'ADMIN_LIST',
-            'msg' => 'Admin list.',
-        ];
-        $this->response = array_merge($this->response, $this->response_pagination($admins));
-        $this->response['data'] = $this->transformer->transform($admins, new AdminTransformer, 'collection');
-        $this->response_code = 200;
+            if ($admins->count() === 0) {
+                $this->response['status'] = false;
+                $this->response['status_code'] = 'ADMIN_LIST';
+                $this->response['msg'] = 'Admin list is empty.';
+                $this->response_code = 200;
 
-        return $this->respond();
+                goto callback;
+            }
+
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_LIST';
+            $this->response['msg'] = 'Administrator list.';
+            $this->response = array_merge($this->response, $this->response_pagination($admins));
+            $this->response['data'] = $this->transformer->transform($admins, new AdminTransformer, 'collection');
+
+            $this->response_code = 200;
+
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Admin list failed unexpectedly', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch admins. Please try again later.';
+            $this->response_code = 500;
+
+            goto callback;
+        }
+
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function store(AdminManagementRequest $request)
@@ -60,51 +81,71 @@ class AdminManagementController extends Controller
 
             DB::commit();
 
-            $this->response = [
-                'status' => true,
-                'status_code' => 'ADMIN_CREATED',
-                'msg' => 'Admin was successfully created.',
-                'data' => $this->transformer->transform($admin, new AdminTransformer, 'item'),
-            ];
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_CREATED';
+            $this->response['msg'] = 'Admin was successfully created.';
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
             $this->response_code = 201;
+
+            goto callback;
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to create admin account.', ['exception' => $e]);
-            $this->setServerError();
-        }
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to create admin. Please try again later.';
+            $this->response_code = 500;
 
-        return $this->respond();
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function show(PageRequest $request, $id = null)
     {
-        $admin = Admin::find($id);
+        $admin = Admin::withoutTrashed()->find($id);
 
-        if (!$admin) {
-            return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
+        try {
+            if (!$admin) {
+                $this->response['status'] = false;
+                $this->response['status_code'] = 'NOT_FOUND';
+                $this->response['msg'] = 'Admin not found.';
+                $this->response_code = 404;
+                goto callback;
+            }
+
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_FOUND';
+            $this->response['msg'] = 'Admin retrieved successfully.';
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response_code = 200;
+
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to fetch admin account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch admin. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
         }
-
-        $this->response = [
-            'status' => true,
-            'status_code' => 'ADMIN_DETAIL',
-            'msg' => 'Admin detail.',
-            'data' => $this->transformer->transform($admin, new AdminTransformer, 'item'),
-        ];
-        $this->response_code = 200;
-
-        return $this->respond();
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function update(AdminManagementRequest $request, $id = null)
     {
-        $admin = Admin::find($id);
-
+        $admin = Admin::withoutTrashed()->find($id);
         if (!$admin) {
-            return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['msg'] = 'Admin not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
         DB::beginTransaction();
-
         try {
             $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
@@ -114,59 +155,84 @@ class AdminManagementController extends Controller
             $admin->save();
 
             DB::commit();
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_UPDATED';
+            $this->response['msg'] = "Admin $admin->id was successfully updated.";
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
 
-            $this->response = [
-                'status' => true,
-                'status_code' => 'ADMIN_UPDATED',
-                'msg' => 'Admin was successfully updated.',
-                'data' => $this->transformer->transform($admin, new AdminTransformer, 'item'),
-            ];
             $this->response_code = 200;
+            goto callback;
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to update admin account.', ['exception' => $e]);
-            $this->setServerError();
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to update admin. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
         }
-
-        return $this->respond();
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function destroy(PageRequest $request, $id = null)
     {
-        $admin = Admin::find($id);
+        $admin = Admin::withoutTrashed()->find($id);
 
         if (!$admin) {
-            return $this->notFound('ADMIN_NOT_FOUND', 'Admin not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'NOT_FOUND';
+            $this->response['msg'] = 'Admin not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
-        $admin->delete();
-
-        $this->response = [
-            'status' => true,
-            'status_code' => 'ADMIN_DELETED',
-            'msg' => 'Admin was successfully deleted.',
-        ];
-        $this->response_code = 200;
-
-        return $this->respond();
+        try {
+            $admin->delete();
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_DELETED';
+            $this->response['msg'] = "Admin $admin->id was successfully deleted.";
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response_code = 200;
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to delete admin account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to delete admin. Please try again later.';
+            $this->response_code = 500;
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function deleted(PageRequest $request)
     {
-        $admins = Admin::onlyTrashed()
-            ->orderBy('deleted_at', 'DESC')
-            ->paginate($request->input('per_page', 10));
+        try {
+            $admins = Admin::onlyTrashed()
+                ->latest('deleted_at')
+                ->paginate($request->input('per_page', 10));
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'DELETED_ADMIN_LIST',
-            'msg' => 'Deleted admin list.',
-        ];
-        $this->response = array_merge($this->response, $this->response_pagination($admins));
-        $this->response['data'] = $this->transformer->transform($admins, new AdminTransformer, 'collection');
-        $this->response_code = 200;
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_LIST';
+            $this->response['msg'] = 'Archived Admin list.';
+            $this->response = array_merge($this->response, $this->response_pagination($admins));
+            $this->response['data'] = $this->transformer->transform($admins, new AdminTransformer, 'collection');
+            $this->response_code = 200;
 
-        return $this->respond();
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to fetch deleted admin list.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to fetch admins. Please try again later.';
+            $this->response_code = 500;
+
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function restore(PageRequest $request, $id = null)
@@ -174,41 +240,33 @@ class AdminManagementController extends Controller
         $admin = Admin::onlyTrashed()->find($id);
 
         if (!$admin) {
-            return $this->notFound('DELETED_ADMIN_NOT_FOUND', 'Deleted admin not found.');
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'DELETED_ADMIN_NOT_FOUND';
+            $this->response['msg'] = 'Deleted admin not found.';
+            $this->response_code = 404;
+            goto callback;
         }
 
-        $admin->restore();
+        try {
+            $admin->restore();
 
-        $this->response = [
-            'status' => true,
-            'status_code' => 'ADMIN_RESTORED',
-            'msg' => 'Admin was successfully restored.',
-            'data' => $this->transformer->transform($admin, new AdminTransformer, 'item'),
-        ];
-        $this->response_code = 200;
+            $this->response['status'] = true;
+            $this->response['status_code'] = 'ADMIN_RESTORED';
+            $this->response['msg'] = 'Admin was successfully restored.';
+            $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer, 'item');
+            $this->response_code = 200;
 
-        return $this->respond();
-    }
+            goto callback;
+        } catch (Throwable $e) {
+            Log::error('Failed to restore admin account.', ['exception' => $e]);
+            $this->response['status'] = false;
+            $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
+            $this->response['msg'] = 'Unable to restore admin. Please try again later.';
+            $this->response_code = 500;
 
-    private function notFound($statusCode, $message)
-    {
-        $this->response = [
-            'status' => false,
-            'status_code' => $statusCode,
-            'msg' => $message,
-        ];
-        $this->response_code = 404;
-
-        return $this->respond();
-    }
-
-    private function setServerError()
-    {
-        $this->response = [
-            'status' => false,
-            'status_code' => 'SERVER_ERROR',
-            'msg' => 'Server error. Please try again later.',
-        ];
-        $this->response_code = 500;
+            goto callback;
+        }
+        callback:
+        return $this->respond($this->response, $this->response_code);
     }
 }
