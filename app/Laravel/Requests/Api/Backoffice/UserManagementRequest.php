@@ -2,10 +2,10 @@
 
 namespace App\Laravel\Requests\Api\Backoffice;
 
-use App\Laravel\Requests\Api\RegisterRequest;
+use App\Laravel\Requests\ApiRequestManager;
 use Illuminate\Validation\Rule;
 
-class UserManagementRequest extends RegisterRequest
+class UserManagementRequest extends ApiRequestManager
 {
     public function rules()
     {
@@ -24,6 +24,24 @@ class UserManagementRequest extends RegisterRequest
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', $email],
             'password' => $passwordRule,
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'name.required' => 'Name is required.',
+            'name.string' => 'Name must be text.',
+            'name.max' => 'Name must not be longer than 255 characters.',
+
+            'email.required' => 'Email is required.',
+            'email.email' => 'Email must be a valid email address.',
+            'email.unique' => 'This email is already taken.',
+
+            'password.required' => 'Password is required.',
+            'password.string' => 'Password must be text.',
+            'password.min' => 'Password must be at least 8 characters.',
+            'password.confirmed' => 'Password confirmation does not match.',
         ];
     }
 }
