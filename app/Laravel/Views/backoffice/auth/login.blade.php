@@ -93,7 +93,10 @@
                                         <label for="email" class="form-label">Email <span
                                                 class="text-danger">*</span></label>
                                         <input class="form-control" name="email" id="email"
-                                            placeholder="name@example.com">
+                                            placeholder="name@example.com" value="{{ old('email') }}">
+                                        @error('email')
+                                            <small class="text-danger">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                     <div class="col-12">
                                         <label for="password" class="form-label">Password <span
@@ -107,6 +110,9 @@
                                                 <i class="bi bi-eye" id="passwordToggleIcon" aria-hidden="true"></i>
                                             </button>
                                         </div>
+                                        @error('password')
+                                            <small class="text-danger">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                     <div class="col-12">
                                         <div class="form-check">
