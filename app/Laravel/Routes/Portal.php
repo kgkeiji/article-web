@@ -12,7 +12,7 @@ Route::group(['as' => "portal.", 'namespace' => $namespace, 'prefix' => "user", 
         Route::get('/', ['as' => 'home', 'uses' => 'ProfileController@index']);
 
         include_once app_path("Laravel/Routes/Portal/ProfileManagement.php");
-        include_once app_path("Laravel/Routes/Portal/CMS.php");
+        include_once app_path("Laravel/Routes/Portal/Articles.php");
 
         Route::post('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);
     });
