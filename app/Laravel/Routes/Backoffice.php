@@ -17,6 +17,6 @@ Route::group(['as' => "backoffice.", 'namespace' => $namespace, 'prefix' => "adm
         include_once app_path("Laravel/Routes/Backoffice/ProfileManagement.php");
         include_once app_path("Laravel/Routes/Backoffice/CMS.php");
 
-        Route::get('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);;
+        Route::post('logout', ['as' => 'logout', 'uses' => 'AuthenticationController@logout']);
     });
 });

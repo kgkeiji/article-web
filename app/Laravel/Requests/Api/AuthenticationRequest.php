@@ -6,6 +6,15 @@ use App\Laravel\Requests\ApiRequestManager;
 
 class AuthenticationRequest extends ApiRequestManager
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim((string) $this->input('email'))),
+            ]);
+        }
+    }
+
     public function rules()
     {
         return [

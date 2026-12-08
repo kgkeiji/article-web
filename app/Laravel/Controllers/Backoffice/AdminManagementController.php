@@ -3,9 +3,9 @@
 namespace App\Laravel\Controllers\Backoffice;
 
 use App\Laravel\Models\Admin;
-use App\Laravel\Requests\Backoffice\AdminAccountRequest;
-use App\Laravel\Requests\Backoffice\AdminManagementUpdateRequest;
+use App\Laravel\Requests\Backoffice\AdminManagementRequest;
 use App\Laravel\Requests\PageRequest;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -19,35 +19,74 @@ class AdminManagementController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['records'] = Admin::paginate(10);
-        $this->data['deleted_records'] = Admin::onlyTrashed()
-            ->orderBy('deleted_at', 'DESC')
-            ->paginate(10, ['*'], 'deleted_page');
+        try {
+            $this->data['records'] = Admin::orderBy('updated_at', 'DESC')->paginate(10);
+            $this->data['deleted_records'] = Admin::onlyTrashed()
+                ->orderBy('deleted_at', 'DESC')
+                ->paginate(10, ['*'], 'deleted_page');
 
-        return view('backoffice.admin-management.index', $this->data);
+            return view('backoffice.admin-management.index', $this->data);
+        } catch (Throwable $e) {
+            Log::error('Failed to load admin accounts.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->route('backoffice.dashboard');
+        }
     }
 
     public function create(PageRequest $request)
     {
-        return view('backoffice.admin-management.create', $this->data);
+        try {
+            return view('backoffice.admin-management.create', $this->data);
+        } catch (Throwable $e) {
+            Log::error('Failed to load admin account form.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->route('backoffice.admin-management.index');
+        }
     }
 
     public function show(PageRequest $request, $id = null)
     {
-        $this->data['record'] = Admin::findOrFail($id);
+        try {
+            $this->data['record'] = Admin::findOrFail($id);
 
-        return view('backoffice.admin-management.show', $this->data);
+            return view('backoffice.admin-management.show', $this->data);
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            Log::error('Failed to load admin account.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->route('backoffice.admin-management.index');
+        }
     }
 
-    public function store(AdminAccountRequest $request)
+    public function edit(PageRequest $request, $id = null)
     {
-        DB::beginTransaction();
-
         try {
+            $this->data['record'] = Admin::findOrFail($id);
+
+            return view('backoffice.admin-management.edit', $this->data);
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            Log::error('Failed to load admin account form.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->route('backoffice.admin-management.index');
+        }
+    }
+
+    public function store(AdminManagementRequest $request)
+    {
+        try {
+            DB::beginTransaction();
+
             $admin = new Admin();
-            $admin->name = strtoupper($request->input('name'));
+            $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
-            $admin->password = bcrypt($request->input('password'));
+            $admin->password = $request->input('password');
             $admin->save();
 
             DB::commit();
@@ -64,21 +103,23 @@ class AdminManagementController extends Controller
         }
     }
 
-    public function edit(PageRequest $request, $id = null)
+    public function update(AdminManagementRequest $request, $id = null)
     {
-        $this->data['record'] = Admin::findOrFail($id);
-
-        return view('backoffice.admin-management.edit', $this->data);
-    }
-
-    public function update(AdminManagementUpdateRequest $request, $id = null)
-    {
-        $admin = Admin::findOrFail($id);
-        DB::beginTransaction();
-
         try {
-            $admin->name = strtoupper($request->input('name'));
+            $admin = Admin::find($id);
+            if (!$admin) {
+                session()->flash('notification-status', 'failed');
+                session()->flash('notification-msg', 'Admin account not found.');
+                return redirect()->back()->withInput();
+            }
+
+            DB::beginTransaction();
+
+            $admin->name = $request->input('name');
             $admin->email = strtolower($request->input('email'));
+            if ($request->filled('password')) {
+                $admin->password = $request->input('password');
+            }
             $admin->save();
 
             DB::commit();
@@ -97,21 +138,59 @@ class AdminManagementController extends Controller
 
     public function delete(PageRequest $request, $id = null)
     {
-        $admin = Admin::findOrFail($id);
-        $admin->delete();
+        try {
+            $admin = Admin::find($id);
+            if (!$admin) {
+                session()->flash('notification-status', 'failed');
+                session()->flash('notification-msg', 'Admin account not found.');
+                return redirect()->back();
+            }
 
-        session()->flash('notification-status', 'success');
-        session()->flash('notification-msg', 'Admin account successfully deleted.');
-        return redirect()->route('backoffice.admin-management.index');
+            if (Admin::withoutTrashed()->count() <= 1) {
+                session()->flash('notification-status', 'failed');
+                session()->flash('notification-msg', 'The last admin account cannot be deleted.');
+                return redirect()->back();
+            }
+
+            if ((int) auth('admin')->id() === (int) $admin->getKey()) {
+                session()->flash('notification-status', 'failed');
+                session()->flash('notification-msg', 'You cannot delete your own account.');
+                return redirect()->back();
+            }
+
+            $admin->delete();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Admin account successfully deleted.');
+            return redirect()->route('backoffice.admin-management.index');
+        } catch (Throwable $e) {
+            Log::error('Failed to delete admin account.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->back();
+        }
     }
 
     public function restore(PageRequest $request, $id = null)
     {
-        $admin = Admin::onlyTrashed()->findOrFail($id);
-        $admin->restore();
+        try {
+            $admin = Admin::onlyTrashed()->find($id);
+            if (!$admin) {
+                session()->flash('notification-status', 'failed');
+                session()->flash('notification-msg', 'Admin account not found.');
+                return redirect()->back();
+            }
 
-        session()->flash('notification-status', 'success');
-        session()->flash('notification-msg', 'Admin account successfully restored.');
-        return redirect()->route('backoffice.admin-management.index');
+            $admin->restore();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Admin account successfully restored.');
+            return redirect()->route('backoffice.admin-management.index');
+        } catch (Throwable $e) {
+            Log::error('Failed to restore admin account.', ['exception' => $e]);
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server error. Please try again later.');
+            return redirect()->back();
+        }
     }
 }

@@ -86,7 +86,7 @@ class Authenticate extends BaseMiddleware
                 break;
             case 'user_not_found':
                 $response = [
-                    'msg' => "Invalid acccount access.",
+                    'msg' => "Invalid account access.",
                     'status' => FALSE,
                     'status_code' => "INVALID_AUTH_USER",
                 ];

@@ -7,6 +7,15 @@ use Illuminate\Validation\Rule;
 
 class AccountUpdateRequest extends RequestManager
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('name')) {
+            $this->merge([
+                'name' => strtoupper((string) $this->input('name')),
+            ]);
+        }
+    }
+
     public function rules()
     {
         $id = $this->route('id') ?? auth('admin')->id();

@@ -11,6 +11,6 @@ Route::group(['prefix' => 'admin-management', 'as' => 'admin-management.'], func
     Route::post('edit/{id}', ['as' => 'update', 'uses' => 'AdminManagementController@update']);
     Route::get('show/{id}', ['as' => 'show', 'uses' => 'AdminManagementController@show']);
 
-    Route::get('delete/{id}', ['as' => 'delete', 'uses' => 'AdminManagementController@delete']);
+    Route::post('delete/{id}', ['as' => 'delete', 'uses' => 'AdminManagementController@delete']);
     Route::post('restore/{id}', ['as' => 'restore', 'uses' => 'AdminManagementController@restore']);
 });
