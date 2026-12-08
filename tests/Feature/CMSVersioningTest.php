@@ -134,6 +134,74 @@ test('API about and contact controllers validate their own sections', function (
     'contact' => [ApiContactController::class, Contact::class, 'closing', null],
 ]);
 
+test('API CMS stores return JSON field errors for invalid input', function (
+    string $controllerClass,
+    string $modelClass
+) {
+    $request = PageRequest::create('/api/admin/cms/create', 'POST', [
+        'section' => 'not-a-valid-section',
+    ]);
+
+    $response = (new $controllerClass)->store($request);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and($response->headers->get('content-type'))->toContain('application/json')
+        ->and($response->getData()->status_code)->toBe('INVALID_DATA')
+        ->and($response->getData()->errors->section)->not->toBeEmpty()
+        ->and($response->getData()->errors->content)->not->toBeEmpty()
+        ->and($modelClass::count())->toBe(0);
+})->with([
+    'about' => [ApiAboutController::class, About::class],
+    'contact' => [ApiContactController::class, Contact::class],
+    'home' => [ApiHomeController::class, Home::class],
+]);
+
+test('API CMS stores report missing required titles', function (
+    string $controllerClass,
+    string $section
+) {
+    $request = PageRequest::create('/api/admin/cms/create', 'POST', [
+        'section' => $section,
+        'content' => 'Section content',
+    ]);
+
+    $response = (new $controllerClass)->store($request);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and($response->getData()->errors->title)->not->toBeEmpty();
+})->with([
+    'about heading' => [ApiAboutController::class, 'heading'],
+    'home card' => [ApiHomeController::class, 'card_1'],
+]);
+
+test('API CMS updates return JSON field errors and do not save invalid input', function (
+    string $controllerClass,
+    string $modelClass,
+    string $section
+) {
+    $record = $modelClass::create([
+        'section' => $section,
+        'title' => 'Existing title',
+        'content' => 'Existing content',
+        'is_active' => true,
+    ]);
+    $request = PageRequest::create('/api/admin/cms/edit/'.$record->id, 'POST', [
+        'title' => 'Updated title',
+    ]);
+
+    $response = (new $controllerClass)->update($request, $record->id);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and($response->headers->get('content-type'))->toContain('application/json')
+        ->and($response->getData()->status_code)->toBe('INVALID_DATA')
+        ->and($response->getData()->errors->content)->not->toBeEmpty()
+        ->and($record->fresh()->content)->toBe('Existing content');
+})->with([
+    'about' => [ApiAboutController::class, About::class, 'intro'],
+    'contact' => [ApiContactController::class, Contact::class, 'closing'],
+    'home' => [ApiHomeController::class, Home::class, 'card_1'],
+]);
+
 test('API CMS update edits the selected record and deleted records can be restored', function () {
     $older = Home::create([
         'section' => 'card_1',

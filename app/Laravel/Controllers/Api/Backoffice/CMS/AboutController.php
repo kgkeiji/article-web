@@ -11,6 +11,7 @@ use App\Laravel\Transformers\PageTransformer;
 use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 class AboutController extends Controller
@@ -74,7 +75,8 @@ class AboutController extends Controller
     public function store(PageRequest $request)
     {
         $section = $request->input('section');
-        $validated = $request->validate(
+        $validator = Validator::make(
+            $request->all(),
             SectionRequest::rules(
                 is_string($section) ? $section : null,
                 self::SECTIONS,
@@ -82,6 +84,16 @@ class AboutController extends Controller
             ),
             SectionRequest::messages(self::SECTIONS)
         );
+        if ($validator->fails()) {
+            return response()->json($this->api_response([
+                'status' => false,
+                'status_code' => 'INVALID_DATA',
+                'msg' => 'Incomplete or invalid input',
+                'has_requirements' => true,
+                'errors' => $validator->errors(),
+            ]), 422);
+        }
+        $validated = $validator->validated();
 
         DB::beginTransaction();
 
@@ -132,7 +144,8 @@ class AboutController extends Controller
 
         $request->merge(['section' => $request->input('section', $about->section)]);
         $section = $request->input('section');
-        $validated = $request->validate(
+        $validator = Validator::make(
+            $request->all(),
             SectionRequest::rules(
                 is_string($section) ? $section : null,
                 self::SECTIONS,
@@ -140,6 +153,16 @@ class AboutController extends Controller
             ),
             SectionRequest::messages(self::SECTIONS)
         );
+        if ($validator->fails()) {
+            return response()->json($this->api_response([
+                'status' => false,
+                'status_code' => 'INVALID_DATA',
+                'msg' => 'Incomplete or invalid input',
+                'has_requirements' => true,
+                'errors' => $validator->errors(),
+            ]), 422);
+        }
+        $validated = $validator->validated();
 
         DB::beginTransaction();
 
