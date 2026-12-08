@@ -93,7 +93,7 @@ class AdminManagementController extends Controller
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Successfully registered admin account.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to create admin account.', ['exception' => $e]);
@@ -126,7 +126,7 @@ class AdminManagementController extends Controller
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Successfully updated admin account.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Failed to update admin account.', ['exception' => $e]);

@@ -7,7 +7,7 @@
                 <h3 class="fw-medium mb-1">Admin Management</h3>
                 <p class="text-primary small mb-0">Manage administrator accounts</p>
             </div>
-            <a href="{{ route('backoffice.admin-management.create') }}" class="btn btn-primary">
+            <a href="{{ route('backoffice.admin_management.create') }}" class="btn btn-primary">
                 <i class="bi bi-person-plus me-1"></i>Create Admin
             </a>
         </div>
@@ -30,7 +30,7 @@
                             @forelse ($records as $record)
                                 <tr class="position-relative">
                                     <td class="px-3 py-3 fw-medium">
-                                        <a href="{{ route('backoffice.admin-management.show', $record->id) }}"
+                                        <a href="{{ route('backoffice.admin_management.show', $record->id) }}"
                                             class="link-body-emphasis text-decoration-none stretched-link">
                                             {{ $record->name }}
                                         </a>
@@ -38,7 +38,7 @@
                                     <td class="py-3 text-body-secondary">{{ $record->email }}</td>
                                     <td class="py-3 text-end pe-3">
                                         <div class="d-inline-flex gap-1 position-relative z-2">
-                                            <a href="{{ route('backoffice.admin-management.edit', $record->id) }}"
+                                            <a href="{{ route('backoffice.admin_management.edit', $record->id) }}"
                                                 class="btn btn-primary btn-sm">Edit</a>
                                             <form action="{{ route('backoffice.admin-management.delete', $record->id) }}"
                                                 method="POST" class="delete-form d-inline">
@@ -50,7 +50,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center py-4 text-body-secondary">No admin accounts found.</td>
+                                    <td colspan="3" class="text-center py-4 text-body-secondary">No admin accounts found.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -86,7 +87,7 @@
                                     <td class="py-3 text-body-secondary">{{ $record->email }}</td>
                                     <td class="py-3 text-body-secondary">{{ $record->deleted_at->format('M j, Y') }}</td>
                                     <td class="py-3 text-end pe-3">
-                                        <form action="{{ route('backoffice.admin-management.restore', $record->id) }}"
+                                        <form action="{{ route('backoffice.admin_management.restore', $record->id) }}"
                                             method="POST" class="restore-form d-inline">
                                             @csrf
                                             <button type="submit" class="btn btn-success btn-sm">Restore</button>
@@ -95,7 +96,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center py-4 text-body-secondary">No deleted admin accounts.</td>
+                                    <td colspan="4" class="text-center py-4 text-body-secondary">No deleted admin
+                                        accounts.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -120,7 +122,8 @@
 
                 Swal.fire({
                     title: isRestore ? 'Restore Admin?' : 'Delete Admin?',
-                    text: isRestore ? 'This account will be active again.' : 'Are you sure you want to delete this admin?',
+                    text: isRestore ? 'This account will be active again.' :
+                        'Are you sure you want to delete this admin?',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: isRestore ? 'Yes, restore it!' : 'Yes, delete it!',

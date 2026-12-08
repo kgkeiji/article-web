@@ -2,26 +2,26 @@
 
 namespace Database\Seeders;
 
-use App\Laravel\Models\Admin;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use DB;
-
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class AdminSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the administrator account, safe to run repeatedly.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        DB::table('admin')->insert([
-            'email' => 'admin@gmail.com',
-            'name' => 'Administrator',
-            'password' => Hash::make('password'),
-        ]);
+        DB::table('admin')->updateOrInsert(
+            ['email' => env('ADMIN_EMAIL') ?: 'admin@gmail.com'],
+            [
+                'name' => 'Administrator',
+                'password' => Hash::make(env('ADMIN_PASSWORD') ?: 'password'),
+                'deleted_at' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
     }
 }

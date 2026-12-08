@@ -30,6 +30,7 @@ class Page extends Model
         'title',
         'content',
         'page_type',
+        'position',
     ];
 
     /**

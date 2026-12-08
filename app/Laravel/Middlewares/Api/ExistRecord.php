@@ -29,7 +29,7 @@ class ExistRecord
         switch (strtolower($record)) {
             case 'user':
                 $this->reference_id = $request->get('code');
-                if(! $this->__exist_user($request)) {
+                if (! $this->__exist_user($request)) {
                     $response = [
                         'msg' => "Account not found.",
                         'status' => FALSE,
@@ -64,7 +64,7 @@ class ExistRecord
                 break;
         }
 
-        if(empty($response)) {
+        if (empty($response)) {
             return $next($request);
         }
 
@@ -72,11 +72,12 @@ class ExistRecord
         return response()->json($this->api_response($response), 406);
     }
 
-    private function __exist_user($request){
+    private function __exist_user($request)
+    {
         $code = Str::upper($this->reference_id);
         $user = User::whereRaw("UPPER(code) = '{$code}'")->first();
 
-        if($user){
+        if ($user) {
             $request->merge(['user_data' => $user]);
             return TRUE;
         }
@@ -87,7 +88,7 @@ class ExistRecord
     private function __exist_article($request)
     {
         $code = Str::upper($this->reference_id);
-        $article = Article::find($code);
+        $article = Article::withTrashed()->find($code);
 
         if ($article) {
             $request->merge(['article_data' => $article]);
@@ -102,7 +103,7 @@ class ExistRecord
         $code = Str::upper($this->reference_id);
         $auth = $request->user('api');
 
-        $article = Article::where('user_id', $auth->id)->where('id', $code)->first();
+        $article = Article::withTrashed()->where('user_id', $auth->id)->where('id', $code)->first();
 
         if ($article) {
             $request->merge(['article_data' => $article]);

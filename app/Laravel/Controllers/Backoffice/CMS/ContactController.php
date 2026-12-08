@@ -67,6 +67,6 @@ class ContactController extends Controller
         session()->flash('notification-status', 'success');
         session()->flash('notification-msg', 'Successfully updated Contact page.');
 
-        return redirect()->route('backoffice.cms.contact');
+        return redirect()->route('backoffice.cms.contact.index');
     }
 }

@@ -26,19 +26,13 @@ class ContactController extends Controller
 
     public function index(PageRequest $request)
     {
-        $per_page = $request->input('per_page', 10);
-
-        $query = Page::query();
-
-        if ($request->boolean('trashed')) {
-            $query->onlyTrashed();
-        }
-
-        $contact = $query->where('page_type', 'contact')->orderBy('position')->paginate($per_page);
+        $contact = Page::where('page_type', 'contact')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
 
         $this->response['status'] = true;
-        $this->response['status_code'] = ($request->boolean('trashed') ? 'DELETED_CONTACT_PAGE_SECTION_LIST' : 'CONTACT_PAGE_SECTION_LIST');
-        $this->response['msg'] = ($request->boolean('trashed') ? 'Deleted contact page section list.' : 'Contact page section list.');
+        $this->response['status_code'] = 'CONTACT_PAGE_SECTION_LIST';
+        $this->response['msg'] =  'Contact page section list.';
         $this->response = array_merge($this->response, $this->response_pagination($contact));
         $this->response['data'] = $this->transformer->transform($contact, new PageTransformer, 'collection');
         $this->response_code = 200;
@@ -192,6 +186,25 @@ class ContactController extends Controller
 
             goto callback;
         }
+
+        callback:
+        return response()->json($this->api_response($this->response), $this->response_code);
+    }
+
+    public function deleted(PageRequest  $request)
+    {
+
+        $contact = Page::onlyTrashed()
+            ->where('page_type', 'contact')
+            ->orderBy('position')
+            ->paginate($request->input('per_page', 10));
+
+        $this->response['status'] = TRUE;
+        $this->response['status_code'] = "DELETED_CONTACT_PAGE_SECTION_LIST";
+        $this->response['msg'] = "Deleted contact page section list.";
+        $this->response = array_merge($this->response, $this->response_pagination($contact));
+        $this->response['data'] = $this->transformer->transform($contact, new PageTransformer(), 'collection');
+        $this->response_code = 200;
 
         callback:
         return response()->json($this->api_response($this->response), $this->response_code);

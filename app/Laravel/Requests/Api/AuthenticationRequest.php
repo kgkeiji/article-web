@@ -19,7 +19,7 @@ class AuthenticationRequest extends ApiRequestManager
     {
         return [
             'email'    => ['bail', 'required', 'string', 'max:255', 'email:rfc'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
         ];
     }
 
@@ -33,6 +33,7 @@ class AuthenticationRequest extends ApiRequestManager
 
             'password.required' => 'Password is required.',
             'password.string'   => 'Password must be text.',
+            'password.max'      => 'Password must not exceed 255 characters.',
         ];
     }
 }

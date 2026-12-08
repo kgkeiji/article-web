@@ -6,29 +6,32 @@ use App\Laravel\Requests\ApiRequestManager;
 
 class ArticleRequest extends ApiRequestManager
 {
-    public function rules()
+    public function rules(): array
     {
-        $rules = [
-            'name' => "required|between:2,30|regex:/^[A-Za-z0-9'-. \s]+$/",
-            'description' => "required|min:2",
-            'image' => "required|mimes:jpeg,jpg,png|max:5000",
+        $presence = $this->route('id') ? 'sometimes' : 'required';
+
+        return [
+            'image'   => [$presence, 'image', 'mimes:jpeg,jpg,png', 'max:5000'],
+            'name'   => [$presence, 'string', 'min:2', 'max:50', "regex:/^[A-Za-z0-9'.\s-]+$/"],
+            'description' => [$presence, 'string', 'min:2', 'max:1024'],
         ];
-
-        if ($this->route('id') !== null) {
-            $rules['image'] = "nullable|mimes:jpeg,jpg,png|max:5000";
-        }
-
-        return $rules;
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
-            'required'    => "Field is required.",
-            'name.regex' => "Invalid article title.",
-            'name.between' => "Article title should be between 2 to 30 characters only.",
-            'image.mimes' => "Invalid image format.",
-            'max' => "Maximum file size is 5MB.",
+            'name.required'   => 'Article Title is required.',
+            'name.regex'      => 'Invalid article title.',
+            'name.min'        => 'Article Title must be at least :min characters.',
+            'name.max'        => 'Article Title must not exceed :max characters.',
+
+            'description.required' => 'Article Content is required.',
+            'description.min'      => 'Article Content must be at least :min characters.',
+            'description.max'      => 'Article Content must not exceed :max characters.',
+
+            'image.required'   => 'Article Image is required.',
+            'image.image'      => 'Invalid image format.',
+            'image.mimes'      => 'Invalid image format.',
         ];
     }
 }
