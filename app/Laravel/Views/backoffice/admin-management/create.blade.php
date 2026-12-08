@@ -9,7 +9,7 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="{{ route('backoffice.admin-management.store') }}" method="POST">
+                    <form action="{{ route('backoffice.admin_management.store') }}" method="POST">
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
@@ -48,7 +48,7 @@
                             </div>
                         </div>
                         <div class="card-footer bg-white border-top p-3 p-md-4 d-flex justify-content-end gap-2">
-                            <a href="{{ route('backoffice.admin-management.index') }}"
+                            <a href="{{ route('backoffice.admin_management.index') }}"
                                 class="btn btn-light border">Cancel</a>
                             <button type="submit" class="btn btn-primary">Create Admin</button>
                         </div>

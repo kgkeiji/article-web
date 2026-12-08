@@ -9,24 +9,31 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="{{ route('backoffice.admin-management.update', $record->id) }}" method="POST">
+                    <form action="{{ route('backoffice.admin_management.edit', $record->id) }}" method="POST">
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
-                                <label for="name" class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+                                <label for="name" class="form-label fw-semibold">Name <span
+                                        class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="name" name="name"
                                     value="{{ old('name', $record->name) }}">
-                                @error('name')<small class="text-danger">{{ $message }}</small>@enderror
+                                @error('name')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
                             </div>
                             <div class="mb-3">
-                                <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <label for="email" class="form-label fw-semibold">Email Address <span
+                                        class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="email" name="email"
                                     value="{{ old('email', $record->email) }}">
-                                @error('email')<small class="text-danger">{{ $message }}</small>@enderror
+                                @error('email')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
                         <div class="card-footer bg-white border-top p-3 p-md-4 d-flex justify-content-end gap-2">
-                            <a href="{{ route('backoffice.admin-management.index') }}" class="btn btn-light border">Cancel</a>
+                            <a href="{{ route('backoffice.admin_management.index') }}"
+                                class="btn btn-light border">Cancel</a>
                             <button type="submit" class="btn btn-primary">Save Changes</button>
                         </div>
                     </form>

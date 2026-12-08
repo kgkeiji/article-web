@@ -23,8 +23,10 @@
                         </div>
                     </div>
                     <div class="card-footer bg-white border-top py-3 px-3 px-md-4 d-flex justify-content-end gap-2">
-                        <a href="{{ route('backoffice.admin-management.index') }}" class="btn btn-light border btn-sm">Back</a>
-                        <a href="{{ route('backoffice.admin-management.edit', $record->id) }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route('backoffice.admin_management.index') }}"
+                            class="btn btn-light border btn-sm">Back</a>
+                        <a href="{{ route('backoffice.admin_management.edit', $record->id) }}"
+                            class="btn btn-primary btn-sm">
                             <i class="bi bi-pencil-square me-1"></i>Edit Admin
                         </a>
                     </div>
