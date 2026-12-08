@@ -4,6 +4,7 @@ namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\Home;
+use App\Laravel\Requests\Backoffice\CmsPageRequest;
 use App\Laravel\Requests\PageRequest;
 use DB;
 
@@ -50,7 +51,7 @@ class HomeController extends Controller
         return view('backoffice.cms.home', $this->data);
     }
 
-    public function store(PageRequest $request)
+    public function store(CmsPageRequest $request)
     {
         $sections = ['card_1', 'card_2', 'card_3', 'card_4'];
 

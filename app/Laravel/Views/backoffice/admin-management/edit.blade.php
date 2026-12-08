@@ -9,7 +9,7 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="" method="POST">
+                    <form action="" method="POST" novalidate>
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
@@ -27,6 +27,25 @@
                                 <input type="email" class="form-control" id="email" name="email"
                                     value="{{ old('email', $record->email) }}">
                                 @error('email')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-semibold">New Password</label>
+                                <input type="password" class="form-control" id="password" name="password"
+                                    autocomplete="new-password"
+                                    placeholder="Leave blank to keep the current password">
+                                @error('password')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="password_confirmation" class="form-label fw-semibold">Confirm New
+                                    Password</label>
+                                <input type="password" class="form-control" id="password_confirmation"
+                                    name="password_confirmation" autocomplete="new-password"
+                                    placeholder="Confirm the new password">
+                                @error('password')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror
                             </div>

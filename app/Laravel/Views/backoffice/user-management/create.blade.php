@@ -13,7 +13,7 @@
             <div class="row justify-content-center">
                 <div class="col-12 col-lg-8 col-xl-7">
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                        <form action="" method="POST">
+                        <form action="" method="POST" novalidate>
                             @csrf
                             <div class="card-body p-3 p-md-4">
                                 <div class="row g-3">

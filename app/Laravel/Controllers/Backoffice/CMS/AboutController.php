@@ -4,6 +4,7 @@ namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\About;
+use App\Laravel\Requests\Backoffice\CmsPageRequest;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -57,7 +58,7 @@ class AboutController extends Controller
         return view('backoffice.cms.about', $this->data);
     }
 
-    public function store(PageRequest $request)
+    public function store(CmsPageRequest $request)
     {
         DB::transaction(function () use ($request) {
             $heading = About::latestActiveForSection('heading') ?? new About([

@@ -4,6 +4,7 @@ namespace App\Laravel\Controllers\Backoffice\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Laravel\Models\CMS\Contact;
+use App\Laravel\Requests\Backoffice\CmsPageRequest;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ class ContactController extends Controller
         return view('backoffice.cms.contact', $this->data);
     }
 
-    public function store(PageRequest $request)
+    public function store(CmsPageRequest $request)
     {
         $sections = array_keys($this->data['sections']);
 

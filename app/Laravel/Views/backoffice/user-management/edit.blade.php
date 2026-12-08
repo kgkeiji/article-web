@@ -14,7 +14,7 @@
             <div class="row justify-content-center">
                 <div class="col-12 col-lg-8 col-xl-7">
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                        <form action="" method="POST">
+                        <form action="" method="POST" novalidate>
                             @csrf
 
                             <div class="card-body p-3 p-md-4">
@@ -45,6 +45,38 @@
                                             <div class="text-left">
                                                 <small class="text-danger">
                                                     {{ $errors->first('email') }}
+                                                </small>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label for="password" class="form-label fw-semibold">
+                                            New Password
+                                        </label>
+                                        <input type="password" class="form-control" id="password" name="password"
+                                            autocomplete="new-password"
+                                            placeholder="Leave blank to keep the current password">
+                                        @if ($errors->first('password'))
+                                            <div class="text-left">
+                                                <small class="text-danger">
+                                                    {{ $errors->first('password') }}
+                                                </small>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label for="password_confirmation" class="form-label fw-semibold">
+                                            Confirm New Password
+                                        </label>
+                                        <input type="password" class="form-control" id="password_confirmation"
+                                            name="password_confirmation" autocomplete="new-password"
+                                            placeholder="Confirm the new password">
+                                        @if ($errors->first('password'))
+                                            <div class="text-left">
+                                                <small class="text-danger">
+                                                    {{ $errors->first('password') }}
                                                 </small>
                                             </div>
                                         @endif

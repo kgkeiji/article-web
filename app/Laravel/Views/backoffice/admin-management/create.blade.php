@@ -9,7 +9,7 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="" method="POST">
+                    <form action="" method="POST" novalidate>
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
@@ -24,7 +24,8 @@
                             <div class="mb-3">
                                 <label for="email" class="form-label fw-semibold">Email Address<span
                                         class="text-danger">*</span></label>
-                                <input class="form-control" id="email" name="email" value="{{ old('email') }}">
+                                <input type="email" class="form-control" id="email" name="email"
+                                    value="{{ old('email') }}">
                                 @error('email')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror
