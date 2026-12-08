@@ -10,7 +10,7 @@ Route::group(['as' => 'api.', 'namespace' => $namespace, 'middleware' => ['api']
 
     include_once app_path('Laravel/Routes/Api/Portal/Auth.php');
 
-    Route::group(['middleware' => 'api.auth'], function () {
+    Route::group(['middleware' => 'api.auth:api,user'], function () {
         include_once app_path('Laravel/Routes/Api/Article.php');
     });
 
