@@ -81,6 +81,6 @@ class AboutController extends Controller
         session()->flash('notification-status', 'success');
         session()->flash('notification-msg', 'Successfully updated About page.');
 
-        return redirect()->route('backoffice.cms.about');
+        return redirect()->route('backoffice.cms.about.index');
     }
 }

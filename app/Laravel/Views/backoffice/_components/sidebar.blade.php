@@ -49,7 +49,7 @@
                     <ul class="nav flex-column gap-1">
 
                         <li>
-                            <a href="{{ route('backoffice.admin-management.index') }}"
+                            <a href="{{ route('backoffice.admin_management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-person-gear fs-5"></i>
                                 <span class="small fw-medium">Admin</span>
@@ -91,7 +91,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('backoffice.cms.home') }}"
+                            <a href="{{ route('backoffice.cms.home.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.home') ? 'active' : '' }}">
                                 <i class="bi bi-house-door fs-5"></i>
@@ -100,7 +100,7 @@
                         </li>
 
                         <li>
-                            <a href="{{ route('backoffice.cms.about') }}"
+                            <a href="{{ route('backoffice.cms.about.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.about') ? 'active' : '' }}">
                                 <i class="bi bi-info-circle fs-5"></i>
@@ -109,7 +109,7 @@
                         </li>
 
                         <li>
-                            <a href="{{ route('backoffice.cms.contact') }}"
+                            <a href="{{ route('backoffice.cms.contact.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.contact') ? 'active' : '' }}">
                                 <i class="bi bi-envelope fs-5"></i>
@@ -198,7 +198,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('backoffice.admin-management.index') }}"
+                            <a href="{{ route('backoffice.admin_management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-person-gear fs-5"></i>
                                 <span class="small fw-medium">Admin Accounts</span>
@@ -231,7 +231,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('backoffice.cms.home') }}"
+                            <a href="{{ route('backoffice.cms.home.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2">
                                 <i class="bi bi-house-door fs-5"></i>
                                 <span class="small fw-medium">Home</span>
@@ -239,7 +239,7 @@
                         </li>
 
                         <li>
-                            <a href="{{ route('backoffice.cms.about') }}"
+                            <a href="{{ route('backoffice.cms.about.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.about') ? 'active' : '' }}">
                                 <i class="bi bi-info-circle fs-5"></i>
@@ -248,7 +248,7 @@
                         </li>
 
                         <li>
-                            <a href="{{ route('backoffice.cms.contact') }}"
+                            <a href="{{ route('backoffice.cms.contact.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.contact') ? 'active' : '' }}">
                                 <i class="bi bi-envelope fs-5"></i>
