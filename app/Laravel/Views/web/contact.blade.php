@@ -44,7 +44,7 @@
 
                     <!-- Contact Form -->
                     <div class="col-12 col-md-7">
-                        <form action="{{ route('web.contact.store') }}" method="POST" class="row g-3">
+                        <form action="" method="POST" class="row g-3">
                             @csrf
 
                             <div class="col-12 col-md-6">

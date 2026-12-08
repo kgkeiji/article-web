@@ -6,5 +6,5 @@ Route::group(['prefix' => 'profile', 'as' => 'profile.'], function () {
     Route::get('/', ['as' => 'show', 'uses' => 'ProfileController@index']);
 
     Route::get('edit', ['as' => 'edit', 'uses' => 'ProfileController@edit']);
-    Route::post('edit', ['as' => 'update', 'uses' => 'ProfileController@update']);
+    Route::post('edit', ['uses' => 'ProfileController@update']);
 });
