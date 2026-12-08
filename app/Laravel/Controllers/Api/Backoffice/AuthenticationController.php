@@ -14,7 +14,8 @@ use Throwable;
 
 class AuthenticationController extends Controller
 {
-    public function __construct(){
+    public function __construct()
+    {
         parent::__construct();
         $this->guard = 'admin_api';
         $this->transformer = new TransformerManager;
@@ -33,10 +34,10 @@ class AuthenticationController extends Controller
         $id_key = 'admin_login:' . hash('sha256', strtolower($credentials['email']));
         $ip_key = 'admin_login_ip:' . hash('sha256', $ip);
         $decay = 60;
-        
+
         try {
-            
-            if(RateLimiter::tooManyAttempts($id_key, 5) ||
+
+            if (RateLimiter::tooManyAttempts($id_key, 5) ||
                 RateLimiter::tooManyAttempts($ip_key, 5)) {
 
                 $retry_after = max(
@@ -52,10 +53,10 @@ class AuthenticationController extends Controller
             }
 
 
-            if (! $token = $guard->attempt($credentials)) {
+            if (!$token = $guard->attempt($credentials)) {
                 RateLimiter::hit($ip_key, $decay);
                 RateLimiter::hit($id_key, $decay);
-                
+
                 $this->response['status_code'] = 'UNAUTHORIZED';
                 $this->response['msg'] = 'Invalid account credentials.';
                 $this->response_code = 401;
@@ -93,8 +94,8 @@ class AuthenticationController extends Controller
 
 
         callback:
-        return $this->respond();
-        
+        return $this->respond($this->response, $this->response_code);
+
     }
 
     public function check_login()
@@ -102,7 +103,7 @@ class AuthenticationController extends Controller
         $admin = auth($this->guard)->user();
 
         try {
-            if (! $admin) {
+            if (!$admin) {
                 $this->response['status_code'] = 'UNAUTHORIZED';
                 $this->response['msg'] = 'Invalid/Expired token. Do refresh token.';
                 $this->response_code = 401;
@@ -115,7 +116,7 @@ class AuthenticationController extends Controller
             $this->response['msg'] = "Welcome $admin->name!";
             $this->response['data'] = $this->transformer->transform($admin, new AdminTransformer);
             $this->response_code = 200;
-            
+
             goto callback;
         } catch (Throwable $e) {
             Log::error('Check login failed unexpectedly', ['exception' => $e->getMessage()]);
@@ -124,27 +125,27 @@ class AuthenticationController extends Controller
             $this->response['msg'] = 'Unable to check authentication. Please try again later.';
 
             $this->response_code = 500;
-            
+
             goto callback;
         }
-        
-        
+
+
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function refresh_token(PageRequest $request)
     {
         $guard = auth($this->guard);
         $decay = 60;
-        $ip = (string) $request->ip();
+        $ip = (string)$request->ip();
         $ip_key = 'refresh_token:ip:' . hash('sha256', $ip);
         $admin_key = 'refresh_token:user:'
             . hash('sha256', $guard->user()->getAuthIdentifier());
 
         try {
             if (RateLimiter::tooManyAttempts($ip_key, 30) ||
-            RateLimiter::tooManyAttempts($admin_key, 5)) {
+                RateLimiter::tooManyAttempts($admin_key, 5)) {
                 $retryAfter = max(RateLimiter::availableIn($ip_key), RateLimiter::availableIn($admin_key));
 
                 $this->response['status'] = false;
@@ -173,9 +174,9 @@ class AuthenticationController extends Controller
             $this->response['status'] = false;
             $this->response['status_code'] = 'UNAUTHORIZED';
             $this->response['msg'] = 'Session is no longer valid. Please log in again.';
-            
+
             $this->response_code = 401;
-            
+
             goto callback;
         } catch (Throwable $e) {
             Log::error('Refresh token failed unexpectedly', ['exception' => $e->getMessage()]);
@@ -184,18 +185,18 @@ class AuthenticationController extends Controller
             $this->response['msg'] = 'Unable to refresh session. Please try again later.';
 
             $this->response_code = 500;
-            
+
             goto callback;
         }
-        
+
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function logout()
     {
-        try{
-            if (! auth($this->guard)->user()) {
+        try {
+            if (!auth($this->guard)->user()) {
                 $this->response['status_code'] = 'UNAUTHORIZED';
                 $this->response['msg'] = 'No session found.';
                 $this->response_code = 401;
@@ -211,7 +212,7 @@ class AuthenticationController extends Controller
             $this->response_code = 200;
 
             goto callback;
-        } catch (Throwable $e){
+        } catch (Throwable $e) {
             Log::error('Admin Logout failed unexpectedly', ['exception' => $e->getMessage()]);
             $this->response['status'] = false;
             $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
@@ -221,8 +222,8 @@ class AuthenticationController extends Controller
 
             goto callback;
         }
-        
+
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 }

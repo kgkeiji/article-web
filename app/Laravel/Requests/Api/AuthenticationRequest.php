@@ -6,30 +6,24 @@ use App\Laravel\Requests\ApiRequestManager;
 
 class AuthenticationRequest extends ApiRequestManager
 {
-    public function rules(): array
+    public function rules()
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email'    => ['bail', 'required', 'string', 'max:255', 'email:rfc'],
             'password' => ['required', 'string'],
         ];
-    }
-
-    protected function prepareForValidation(): void
-    {
-        $email = $this->input('email');
-
-        if (is_string($email)) {
-            $this->merge(['email' => strtolower(trim($email))]);
-        }
     }
 
     public function messages(): array
     {
         return [
-            'email.required' => 'Email address is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.max' => 'Email address cannot exceed 255 characters.',
+            'email.required'    => 'Email address is required.',
+            'email.string'      => 'Email address must be text.',
+            'email.max'         => 'Please provide a valid email address.',
+            'email.email'       => 'Please provide a valid email address.',
+
             'password.required' => 'Password is required.',
+            'password.string'   => 'Password must be text.',
         ];
     }
 }

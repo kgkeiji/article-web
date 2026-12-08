@@ -45,7 +45,7 @@ class AuthenticationController extends Controller
         $decay = 60;
 
         try {
-            if(RateLimiter::tooManyAttempts($id_key, 5) ||
+            if (RateLimiter::tooManyAttempts($id_key, 5) ||
                 RateLimiter::tooManyAttempts($ip_key, 5)) {
                 $retry_after = max(
                     RateLimiter::availableIn($id_key),
@@ -59,7 +59,7 @@ class AuthenticationController extends Controller
             }
 
 
-            if (! $token = $guard->attempt($credentials)) {
+            if (!$token = $guard->attempt($credentials)) {
                 RateLimiter::hit($ip_key, $decay);
                 RateLimiter::hit($id_key, $decay);
 
@@ -84,7 +84,7 @@ class AuthenticationController extends Controller
             $this->response['token'] = $token;
             $this->response['token_type'] = 'Bearer';
             $this->response['data'] = $this->transformer->transform($user, new UserTransformer);
-            
+
             $this->response_code = 200;
 
             goto callback;
@@ -101,7 +101,7 @@ class AuthenticationController extends Controller
 
 
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function check_login()
@@ -109,7 +109,7 @@ class AuthenticationController extends Controller
         $user = auth($this->guard)->user();
 
         try {
-            if (! $user) {
+            if (!$user) {
                 $this->response['status_code'] = 'UNAUTHORIZED';
                 $this->response['msg'] = 'Invalid/Expired token. Do refresh token.';
                 $this->response_code = 401;
@@ -137,7 +137,7 @@ class AuthenticationController extends Controller
 
 
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function refresh_token(PageRequest $request)
@@ -145,15 +145,15 @@ class AuthenticationController extends Controller
 
         $guard = auth($this->guard);
         $decay = 60;
-        $ip = (string) $request->ip();
+        $ip = (string)$request->ip();
         $ip_key = 'refresh_token:ip:' . hash('sha256', $ip);
         $user_key = 'refresh_token:user:'
             . hash('sha256', $guard->user()->getAuthIdentifier());
 
         try {
             if (RateLimiter::tooManyAttempts($ip_key, 30) ||
-                RateLimiter::tooManyAttempts($user_key , 5)) {
-                $retryAfter = max(RateLimiter::availableIn($ip_key), RateLimiter::availableIn($user_key ));
+                RateLimiter::tooManyAttempts($user_key, 5)) {
+                $retryAfter = max(RateLimiter::availableIn($ip_key), RateLimiter::availableIn($user_key));
 
                 $this->response['status'] = false;
                 $this->response['status_code'] = 'RATE_LIMIT_EXCEEDED';
@@ -195,15 +195,15 @@ class AuthenticationController extends Controller
 
             goto callback;
         }
-        
+
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 
     public function logout()
     {
-        try{
-            if (! auth($this->guard)->user()) {
+        try {
+            if (!auth($this->guard)->user()) {
                 $this->response['status_code'] = 'UNAUTHORIZED';
                 $this->response['msg'] = 'No session found.';
                 $this->response_code = 401;
@@ -219,7 +219,7 @@ class AuthenticationController extends Controller
             $this->response_code = 200;
 
             goto callback;
-        } catch (Throwable $e){
+        } catch (Throwable $e) {
             Log::error('User Logout failed unexpectedly', ['exception' => $e->getMessage()]);
             $this->response['status'] = false;
             $this->response['status_code'] = 'INTERNAL_SERVER_ERROR';
@@ -231,6 +231,6 @@ class AuthenticationController extends Controller
         }
 
         callback:
-        return $this->respond();
+        return $this->respond($this->response, $this->response_code);
     }
 }
