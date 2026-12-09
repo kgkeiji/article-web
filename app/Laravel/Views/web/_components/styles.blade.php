@@ -608,6 +608,7 @@
     }
 
     .featured-card-media {
+        height: 240px;
         overflow: hidden;
         flex-shrink: 0;
         background: #f1f3f5;
@@ -616,8 +617,7 @@
     .featured-card-media img {
         display: block;
         width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 10;
+        height: 100%;
         object-fit: cover;
     }
 
@@ -1282,12 +1282,11 @@
 
         .featured-card-media {
             flex: 0 0 44%;
+            height: 360px;
         }
 
         .featured-card-media img {
             height: 100%;
-            min-height: 360px;
-            aspect-ratio: auto;
         }
 
         .footer-nav {

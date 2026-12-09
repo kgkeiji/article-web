@@ -8,7 +8,7 @@ Route::group(['as' => "web.",    'namespace' => $namespace,  'middleware' => ["w
     Route::get('/', ['as' => 'home', 'uses' => 'MainController@index']);;
     Route::get('about', ['as' => 'about', 'uses' => 'MainController@about']);;
     Route::get('contact', ['as' => 'contact', 'uses' => 'MainController@contact']);
-    Route::post('contact', ['uses' => 'MainController@submitContact']);
+    Route::post('contact', ['uses' => 'MainController@submit_contact']);
     Route::get('articles', ['as' => 'articles', 'uses' => 'MainController@articles']);
     Route::get('article/{id?}', ['as' => 'article', 'uses' => 'MainController@article']);
 });
