@@ -16,7 +16,7 @@
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="name" class="form-label fw-semibold">Title</label>
-                        <input id="name" name="name" value="{{ old('name') }}"
+                        <input id="name" name="name" value="{{ old('name') }}" maxlength="100"
                             class="form-control @error('name') is-invalid @enderror">
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>

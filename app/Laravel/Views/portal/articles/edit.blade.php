@@ -11,13 +11,12 @@
         </div>
 
         <div class="card shadow-sm border-0">
-            <form action="" method="POST"
-                enctype="multipart/form-data">
+            <form action="" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="name" class="form-label fw-semibold">Title</label>
-                        <input id="name" name="name" value="{{ old('name', $article->name) }}"
+                        <input id="name" name="name" value="{{ old('name', $article->name) }}" maxlength="100"
                             class="form-control @error('name') is-invalid @enderror">
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -65,11 +64,29 @@
             'fontColor', 'fontBackgroundColor', '|', 'undo', 'redo'
         ];
         const articleEditorHeading = {
-            options: [
-                { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
-                { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
-                { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
-                { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+            options: [{
+                    model: 'paragraph',
+                    title: 'Paragraph',
+                    class: 'ck-heading_paragraph'
+                },
+                {
+                    model: 'heading1',
+                    view: 'h1',
+                    title: 'Heading 1',
+                    class: 'ck-heading_heading1'
+                },
+                {
+                    model: 'heading2',
+                    view: 'h2',
+                    title: 'Heading 2',
+                    class: 'ck-heading_heading2'
+                },
+                {
+                    model: 'heading3',
+                    view: 'h3',
+                    title: 'Heading 3',
+                    class: 'ck-heading_heading3'
+                }
             ]
         };
 
@@ -85,7 +102,8 @@
                 const syncArticleContent = () => {
                     textarea.value = editor.getData();
                     if (submitAttempted) {
-                        const content = textarea.value.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
+                        const content = textarea.value.replace(/<[^>]*>/g, '').replace(
+                            /&nbsp;|&#160;/gi, ' ').trim();
                         feedback.classList.toggle('d-block', content.length === 0);
                     }
                 };
@@ -94,7 +112,8 @@
                 form.addEventListener('submit', event => {
                     syncArticleContent();
                     submitAttempted = true;
-                    if (!textarea.value.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) {
+                    if (!textarea.value.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ')
+                        .trim()) {
                         event.preventDefault();
                         feedback.classList.add('d-block');
                         editor.editing.view.focus();
