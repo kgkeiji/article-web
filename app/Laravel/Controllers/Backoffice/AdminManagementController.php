@@ -42,7 +42,7 @@ class AdminManagementController extends Controller
             Log::error('Failed to load admin account form.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
             session()->flash('notification-msg', 'Server error. Please try again later.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         }
     }
 
@@ -58,7 +58,7 @@ class AdminManagementController extends Controller
             Log::error('Failed to load admin account.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
             session()->flash('notification-msg', 'Server error. Please try again later.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         }
     }
 
@@ -74,7 +74,7 @@ class AdminManagementController extends Controller
             Log::error('Failed to load admin account form.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
             session()->flash('notification-msg', 'Server error. Please try again later.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         }
     }
 
@@ -162,7 +162,7 @@ class AdminManagementController extends Controller
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Admin account successfully deleted.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         } catch (Throwable $e) {
             Log::error('Failed to delete admin account.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
@@ -185,7 +185,7 @@ class AdminManagementController extends Controller
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Admin account successfully restored.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         } catch (Throwable $e) {
             Log::error('Failed to restore admin account.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
