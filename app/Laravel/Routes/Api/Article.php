@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
 Route::group(['prefix' => 'articles', 'as' => 'articles.'], function () {
     Route::post('/', ['as' => 'index', 'uses' => 'ArticleController@index']);
     Route::post('create', ['as' => 'store', 'uses' => 'ArticleController@store']);
