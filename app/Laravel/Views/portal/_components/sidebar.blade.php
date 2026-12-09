@@ -103,8 +103,7 @@
                 <li>
                     <a href="{{ route('portal.profile.show') }}"
                         class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                        {{ request()->routeIs('portal.profile.*') ? 'active' : '' }}"
-                        data-bs-dismiss="offcanvas">
+                        {{ request()->routeIs('portal.profile.*') ? 'active' : '' }}">
                         <i class="bi bi-person-circle fs-5"></i>
                         <span class="small fw-medium">Profile</span>
                     </a>
@@ -122,8 +121,7 @@
                         <li>
                             <a href="{{ route('portal.articles.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('portal.articles*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas">
+                                {{ request()->routeIs('portal.articles*') ? 'active' : '' }}">
                                 <i class="bi bi-newspaper fs-5"></i>
                                 <span class="small fw-medium">Articles</span>
                             </a>

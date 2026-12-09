@@ -182,7 +182,6 @@
                     <a href="{{ route('backoffice.dashboard') }}"
                         class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                         {{ request()->routeIs('backoffice.dashboard') ? 'active' : '' }}"
-                        data-bs-dismiss="offcanvas"
                         @if (request()->routeIs('backoffice.dashboard')) aria-current="page" @endif>
                         <i class="bi bi-grid-1x2 fs-5"></i>
                         <span class="small fw-medium">Dashboard</span>
@@ -193,7 +192,6 @@
                     <a href="{{ route('backoffice.profile.show') }}"
                         class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                         {{ request()->routeIs('backoffice.profile.*') ? 'active' : '' }}"
-                        data-bs-dismiss="offcanvas"
                         @if (request()->routeIs('backoffice.profile.*')) aria-current="page" @endif>
                         <i class="bi bi-person-circle fs-5"></i>
                         <span class="small fw-medium">Profile</span>
@@ -212,7 +210,6 @@
                             <a href="{{ route('backoffice.user-management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.user-management.*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.user-management.*')) aria-current="page" @endif>
                                 <i class="bi bi-people fs-5"></i>
                                 <span class="small fw-medium">User Accounts</span>
@@ -222,7 +219,6 @@
                             <a href="{{ route('backoffice.admin_management.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.admin_management.*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.admin_management.*')) aria-current="page" @endif>
                                 <i class="bi bi-person-gear fs-5"></i>
                                 <span class="small fw-medium">Admin Accounts</span>
@@ -242,7 +238,6 @@
                             <a href="{{ route('backoffice.cms.articles') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.articles*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.cms.articles*')) aria-current="page" @endif>
                                 <i class="bi bi-newspaper fs-5"></i>
                                 <span class="small fw-medium">Articles</span>
@@ -252,7 +247,6 @@
                             <a href="{{ route('backoffice.cms.messages') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.messages*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.cms.messages*')) aria-current="page" @endif>
                                 <i class="bi bi-envelope fs-5"></i>
                                 <span class="small fw-medium">Messages</span>
@@ -262,7 +256,6 @@
                             <a href="{{ route('backoffice.cms.home.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.home.*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.cms.home.*')) aria-current="page" @endif>
                                 <i class="bi bi-house-door fs-5"></i>
                                 <span class="small fw-medium">Home</span>
@@ -273,7 +266,6 @@
                             <a href="{{ route('backoffice.cms.about.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.about.*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.cms.about.*')) aria-current="page" @endif>
                                 <i class="bi bi-info-circle fs-5"></i>
                                 <span class="small fw-medium">About</span>
@@ -284,7 +276,6 @@
                             <a href="{{ route('backoffice.cms.contact.index') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
                                 {{ request()->routeIs('backoffice.cms.contact.*') ? 'active' : '' }}"
-                                data-bs-dismiss="offcanvas"
                                 @if (request()->routeIs('backoffice.cms.contact.*')) aria-current="page" @endif>
                                 <i class="bi bi-envelope fs-5"></i>
                                 <span class="small fw-medium">Contact</span>
