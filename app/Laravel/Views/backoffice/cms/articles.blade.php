@@ -15,14 +15,29 @@
             </div>
 
             <div class="card border-0 shadow-sm">
-                <div class="card-header d-flex align-items-center justify-content-between gap-3 px-3 py-3">
-                    <div class="d-flex align-items-center fw-semibold">
-                        <span class="article-list-icon d-inline-flex align-items-center justify-content-center me-2">
-                            <i class="bi bi-file-text"></i>
-                        </span>
-                        Article List
-                    </div>
-                    <span class="article-count-badge">{{ $articles->total() }} total</span>
+                <div
+                    class="card-header bg-body-tertiary text-primary fw-medium py-3 px-3 d-flex align-items-center justify-content-between gap-3">
+                    <span><i class="bi bi-journal-text me-2"></i>Article List</span>
+                    <span class="text-body-secondary small">{{ $articles->total() }} total</span>
+                </div>
+
+                <div class="px-3 py-3 border-bottom">
+                    <form action="{{ route('backoffice.cms.articles') }}" method="GET"
+                        class="d-flex flex-wrap align-items-center gap-2">
+                        <label for="article-filter" class="visually-hidden">Filter articles</label>
+                        <select id="article-filter" name="filter" class="form-select article-filter-select">
+                            <option value="all" @selected($filter === 'all')>All articles</option>
+                            <option value="active" @selected($filter === 'active')>Active</option>
+                            <option value="inactive" @selected($filter === 'inactive')>Inactive</option>
+                            <option value="featured" @selected($filter === 'featured')>Featured</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Apply filters</button>
+                        @if ($filter !== 'all')
+                            <a href="{{ route('backoffice.cms.articles') }}" class="btn btn-light border">
+                                Clear filters
+                            </a>
+                        @endif
+                    </form>
                 </div>
 
                 <div class="card-body p-0">
@@ -34,6 +49,7 @@
                                 <col class="article-status-column">
                                 <col class="article-status-column">
                                 <col class="article-date-column">
+                                <col class="article-actions-column">
                             </colgroup>
                             <thead class="table-light">
                                 <tr>
@@ -42,15 +58,18 @@
                                     <th scope="col" class="py-3 text-center">Active</th>
                                     <th scope="col" class="py-3 text-center">Featured</th>
                                     <th scope="col" class="py-3 pe-3 text-end">Created</th>
+                                    <th scope="col" class="py-3 pe-3 text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($articles as $article)
-                                    <tr>
+                                    <tr class="position-relative">
                                         <td class="px-3 py-3">
-                                            <div class="article-name fw-semibold" title="{{ $article->name }}">
+                                            <a href="{{ route('backoffice.cms.articles.show', $article->id) }}"
+                                                class="article-name fw-semibold link-body-emphasis text-decoration-none stretched-link"
+                                                title="{{ $article->name }}">
                                                 {{ $article->name }}
-                                            </div>
+                                            </a>
                                         </td>
                                         <td class="py-3">
                                             <div class="article-author text-body-secondary text-truncate"
@@ -59,7 +78,7 @@
                                             </div>
                                         </td>
                                         @foreach (['is_active' => 'Active', 'is_featured' => 'Featured'] as $field => $label)
-                                            <td class="py-3 text-center">
+                                            <td class="py-3 text-center position-relative z-2">
                                                 <form action="{{ route('backoffice.cms.articles.toggle', $article->id) }}"
                                                     method="POST" class="d-inline">
                                                     @csrf
@@ -77,10 +96,14 @@
                                         <td class="py-3 pe-3 text-end text-body-secondary">
                                             {{ $article->created_at?->format('M j, Y') }}
                                         </td>
+                                        <td class="py-3 pe-3 text-end">
+                                            <a href="{{ route('backoffice.cms.articles.show', $article->id) }}"
+                                                class="btn btn-primary btn-sm position-relative z-2">View</a>
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center py-4 text-body-secondary">
+                                        <td colspan="6" class="text-center py-4 text-body-secondary">
                                             No articles found.
                                         </td>
                                     </tr>
@@ -112,30 +135,13 @@
 
 @section('page-styles')
     <style>
-        .article-list-icon {
-            width: 2.25rem;
-            height: 2.25rem;
-            border-radius: 0.5rem;
-            background: var(--bs-primary-bg-subtle);
-            color: var(--bs-primary);
-        }
-
-        .article-count-badge {
-            display: inline-flex;
-            align-items: center;
-            min-height: 28px;
-            padding: 0.25rem 0.65rem;
-            border: 1px solid var(--app-border);
-            border-radius: 999px;
-            background: #fff;
-            color: #6c757d;
-            font-size: 0.75rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
         .article-table-responsive {
             overflow-x: auto;
+        }
+
+        .article-filter-select {
+            width: auto;
+            min-width: 12rem;
         }
 
         .article-management-table {
@@ -145,19 +151,23 @@
         }
 
         .article-name-column {
-            width: 42%;
+            width: 34%;
         }
 
         .article-author-column {
-            width: 23%;
+            width: 19%;
         }
 
         .article-status-column {
-            width: 12%;
+            width: 10%;
         }
 
         .article-date-column {
-            width: 11%;
+            width: 13%;
+        }
+
+        .article-actions-column {
+            width: 14%;
         }
 
         .article-management-table tbody td {
@@ -199,23 +209,27 @@
 
         @media (max-width: 575.98px) {
             .article-management-table {
-                min-width: 700px;
+                min-width: 800px;
             }
 
             .article-name-column {
-                width: 38%;
+                width: 30%;
             }
 
             .article-author-column {
-                width: 22%;
+                width: 18%;
             }
 
             .article-status-column {
-                width: 13%;
+                width: 10%;
             }
 
             .article-date-column {
-                width: 14%;
+                width: 16%;
+            }
+
+            .article-actions-column {
+                width: 16%;
             }
         }
     </style>
