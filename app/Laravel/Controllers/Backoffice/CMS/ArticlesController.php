@@ -12,12 +12,38 @@ class ArticlesController extends Controller
 {
     public function index(PageRequest $request)
     {
+        $validated = $request->validate([
+            'filter' => ['sometimes', Rule::in(['all', 'active', 'inactive', 'featured'])],
+        ]);
+        $filter = $validated['filter'] ?? 'all';
+
+        $articles = Article::with('user')->latest();
+
+        if ($filter === 'active') {
+            $articles->where('is_active', true);
+        } elseif ($filter === 'inactive') {
+            $articles->where('is_active', false);
+        } elseif ($filter === 'featured') {
+            $articles->where('is_featured', true);
+        }
+
         $data = [
             'page_title' => 'Backoffice Articles',
-            'articles' => Article::with('user')->latest()->paginate(10),
+            'articles' => $articles->paginate(10)->withQueryString(),
+            'filter' => $filter,
         ];
 
         return view('backoffice.cms.articles', $data);
+    }
+
+    public function show($id)
+    {
+        $data = [
+            'page_title' => 'Article Details',
+            'article' => Article::with('user')->findOrFail($id),
+        ];
+
+        return view('backoffice.cms.articles.show', $data);
     }
 
     public function toggle(Request $request, $id)
@@ -25,13 +51,18 @@ class ArticlesController extends Controller
         $validated = $request->validate([
             'field' => ['required', Rule::in(['is_active', 'is_featured'])],
             'value' => ['required', 'boolean'],
+            'return_to' => ['sometimes', Rule::in(['show'])],
         ]);
 
         $article = Article::findOrFail($id);
         $article->{$validated['field']} = $validated['value'];
         $article->save();
 
-        return redirect()->route('backoffice.cms.articles')
+        $redirect = ($validated['return_to'] ?? null) === 'show'
+            ? redirect()->route('backoffice.cms.articles.show', $article->id)
+            : redirect()->route('backoffice.cms.articles');
+
+        return $redirect
             ->with('notification-status', 'success')
             ->with('notification-msg', 'Article status updated.');
     }
