@@ -56,8 +56,15 @@
                                         <label for="password" class="form-label fw-semibold">
                                             Password <span class="text-danger">*</span>
                                         </label>
-                                        <input type="password" class="form-control" id="password" name="password"
-                                            placeholder="Enter a password">
+                                        <div class="password-input-wrapper position-relative">
+                                            <input type="password" class="form-control" id="password" name="password"
+                                                placeholder="Enter a password">
+                                            <button class="password-toggle" type="button" data-password-toggle
+                                                aria-label="Show password"
+                                                aria-controls="password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
                                         @if ($errors->first('password'))
                                             <div class="text-left">
                                                 <small class="text-danger">
@@ -71,8 +78,15 @@
                                         <label for="password_confirmation" class="form-label fw-semibold">
                                             Confirm Password <span class="text-danger">*</span>
                                         </label>
-                                        <input type="password" class="form-control" id="password_confirmation"
-                                            name="password_confirmation" placeholder="Confirm the password">
+                                        <div class="password-input-wrapper position-relative">
+                                            <input type="password" class="form-control" id="password_confirmation"
+                                                name="password_confirmation" placeholder="Confirm the password">
+                                            <button class="password-toggle" type="button" data-password-toggle
+                                                aria-label="Show password"
+                                                aria-controls="password_confirmation" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
                                         @if ($errors->first('password'))
                                             <div class="text-left">
                                                 <small class="text-danger">
@@ -102,4 +116,52 @@
             </div>
         </main>
     </div>
+@endsection
+
+@section('page-styles')
+    <style>
+        .password-input-wrapper .form-control {
+            padding-right: 3rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            inset-block: 0;
+            right: 0.5rem;
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+            border: 0;
+            background: transparent;
+            color: var(--bs-secondary-color);
+        }
+
+        .password-toggle:hover {
+            color: var(--bs-primary);
+        }
+
+        .password-toggle:focus-visible {
+            border-radius: var(--bs-border-radius);
+            outline: 2px solid var(--bs-primary);
+            outline-offset: -4px;
+        }
+    </style>
+@endsection
+
+@section('page-scripts')
+    <script>
+        document.querySelectorAll('[data-password-toggle]').forEach(function(toggle) {
+            toggle.addEventListener('click', function() {
+                const passwordInput = document.getElementById(toggle.getAttribute('aria-controls'));
+                const icon = toggle.querySelector('i');
+                const isPasswordVisible = passwordInput.type === 'password';
+
+                passwordInput.type = isPasswordVisible ? 'text' : 'password';
+                icon.classList.toggle('bi-eye', !isPasswordVisible);
+                icon.classList.toggle('bi-eye-slash', isPasswordVisible);
+                toggle.setAttribute('aria-label', isPasswordVisible ? 'Hide password' : 'Show password');
+                toggle.setAttribute('aria-pressed', String(isPasswordVisible));
+            });
+        });
+    </script>
 @endsection
