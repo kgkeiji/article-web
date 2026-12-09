@@ -50,7 +50,7 @@ class MainController extends Controller
         return view('web.contact', $this->data);
     }
 
-    public function submitContact(MessageRequest $request)
+    public function submit_contact(MessageRequest $request)
     {
 
         DB::beginTransaction();
