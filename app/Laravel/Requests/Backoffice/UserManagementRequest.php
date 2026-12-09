@@ -10,15 +10,9 @@ class UserManagementRequest extends RequestManager
 {
     protected function prepareForValidation()
     {
-        if ($this->has('name')) {
-            $this->merge([
-                'name' => strtoupper((string)$this->input('name')),
-            ]);
-        }
-
         if ($this->has('email')) {
             $this->merge([
-                'email' => strtolower(trim((string)$this->input('email'))),
+                'email' => strtolower(trim((string) $this->input('email'))),
             ]);
         }
     }
@@ -50,7 +44,7 @@ class UserManagementRequest extends RequestManager
             'name.max' => 'Name must not exceed 255 characters.',
             'email.required' => 'Email address is required.',
             'email.string' => 'Email address must be text.',
-            'email.max' => 'Please provide a valid email address.',
+            'email.max' => 'Email address must not exceed 255 characters.',
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email is already registered.',
             'password.required' => 'Password is required.',

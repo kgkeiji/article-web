@@ -11,15 +11,9 @@ class AdminManagementRequest extends RequestManager
 {
     protected function prepareForValidation()
     {
-        if ($this->has('name')) {
-            $this->merge([
-                'name' => strtoupper((string)$this->input('name')),
-            ]);
-        }
-
         if ($this->has('email')) {
             $this->merge([
-                'email' => strtolower(trim((string)$this->input('email'))),
+                'email' => strtolower(trim((string) $this->input('email'))),
             ]);
         }
     }
@@ -28,6 +22,11 @@ class AdminManagementRequest extends RequestManager
     {
         $isCreating = $this->route('id') === null;
 
+        $emailRule = Rule::unique(Admin::class, 'email');
+        if ($id = $this->route('id')) {
+            $emailRule->ignore((int) $id);
+        }
+
         return [
             'name' => 'required|string|between:2,255',
             'email' => [
@@ -35,7 +34,7 @@ class AdminManagementRequest extends RequestManager
                 'string',
                 'max:255',
                 'email',
-                Rule::unique(Admin::class, 'email')->ignore((int)$this->route('id')),
+                $emailRule,
             ],
             'password' => [
                 $isCreating ? 'required' : 'nullable',
@@ -54,7 +53,7 @@ class AdminManagementRequest extends RequestManager
             'name.max' => 'Name must not exceed 255 characters.',
             'email.required' => 'Email address is required.',
             'email.string' => 'Email address must be text.',
-            'email.max' => 'Please provide a valid email address.',
+            'email.max' => 'Email address must not exceed 255 characters.',
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email is already registered.',
             'password.required' => 'Password is required.',

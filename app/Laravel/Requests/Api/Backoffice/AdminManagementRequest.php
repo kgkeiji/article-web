@@ -11,18 +11,20 @@ class AdminManagementRequest extends ApiRequestManager
 {
     protected function prepareForValidation(): void
     {
-        if (is_string($name = $this->input('name'))) {
-            $this->merge(['name' => strtoupper($name)]);
-        }
-
         if (is_string($email = $this->input('email'))) {
-            $this->merge(['email' => strtolower($email)]);
+            $this->merge(['email' => strtolower(trim($email))]);
         }
     }
 
     public function rules()
     {
-        $isCreating = $this->route('id') === null;
+        $id = $this->route('id');
+        $isCreating = $id === null;
+
+        $email = Rule::unique(Admin::class, 'email');
+        if ($id) {
+            $email->ignore((int) $id);
+        }
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
@@ -31,7 +33,7 @@ class AdminManagementRequest extends ApiRequestManager
                 'string',
                 'email',
                 'max:255',
-                Rule::unique(Admin::class, 'email')->ignore((int) $this->route('id')),
+                $email,
             ],
             'password' => [
                 $isCreating ? 'required' : 'nullable',

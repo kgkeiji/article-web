@@ -3,15 +3,14 @@
 namespace App\Laravel\Controllers\Portal;
 
 use App\Laravel\Requests\PageRequest;
-use App\Laravel\Requests\Portal\AccountUpdateRequest;
+use App\Laravel\Requests\Portal\UserAccountRequest;
 use Illuminate\Support\Facades\DB;
-
 
 class ProfileController extends Controller
 {
     public function __construct()
     {
-        $this->data['page-title'] = "Profile Management";
+        $this->data['page-title'] = 'Profile Management';
     }
 
     // prof details
@@ -31,7 +30,7 @@ class ProfileController extends Controller
     }
 
     // update
-    public function update(AccountUpdateRequest $request)
+    public function update(UserAccountRequest $request)
     {
         DB::beginTransaction();
 
@@ -48,14 +47,16 @@ class ProfileController extends Controller
 
             DB::commit();
 
-            session()->flash('notification-status', "success");
-            session()->flash('notification-msg', "Profile successfully updated.");
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Profile successfully updated.');
+
             return redirect()->route('portal.profile.show');
         } catch (\Exception $e) {
             DB::rollback();
 
-            session()->flash('notification-status', "failed");
-            session()->flash('notification-msg', "Server failed. Please try again later.");
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Server failed. Please try again later.');
+
             return redirect()->back();
         }
     }

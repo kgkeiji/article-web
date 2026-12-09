@@ -11,12 +11,8 @@ class UserManagementRequest extends ApiRequestManager
 {
     protected function prepareForValidation(): void
     {
-        if (is_string($name = $this->input('name'))) {
-            $this->merge(['name' => strtoupper($name)]);
-        }
-
         if (is_string($email = $this->input('email'))) {
-            $this->merge(['email' => strtolower($email)]);
+            $this->merge(['email' => strtolower(trim($email))]);
         }
     }
 
