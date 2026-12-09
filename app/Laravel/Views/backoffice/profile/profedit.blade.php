@@ -23,7 +23,8 @@
                                             Name
                                         </label>
                                         <input type="text" class="form-control" id="name" name="name"
-                                            value="{{ old('name', $record->name) }}" placeholder="Enter your full name">
+                                            value="{{ old('name', $record->name) }}" placeholder="Enter your full name"
+                                            required minlength="2" maxlength="255">
                                     </div>
                                     {{-- email --}}
                                     <div class="col-12">
@@ -32,7 +33,7 @@
                                         </label>
                                         <input type="email" class="form-control" id="email" name="email"
                                             value="{{ old('email', $record->email) }}"
-                                            placeholder="Enter your email address">
+                                            placeholder="Enter your email address" required maxlength="255">
                                     </div>
                                 </div>
                                 <hr class="my-4 text-body-secondary opacity-25">
@@ -43,7 +44,10 @@
                                             New Password
                                         </label>
                                         <input type="password" class="form-control" id="password" name="password"
-                                            placeholder="Enter a new password">
+                                            placeholder="Enter a new password"
+                                            minlength="8" maxlength="255"
+                                            pattern="(?=.*\p{L})(?=.*\p{N}).{8,255}"
+                                            title="At least 8 characters, including a letter and a number.">
                                     </div>
                                     {{-- confirm --}}
                                     <div class="col-12">
@@ -51,7 +55,8 @@
                                             Confirm New Password
                                         </label>
                                         <input type="password" class="form-control" id="password_confirmation"
-                                            name="password_confirmation" placeholder="Confirm your new password">
+                                            name="password_confirmation" placeholder="Confirm your new password"
+                                            minlength="8" maxlength="255">
                                     </div>
                                 </div>
                             </div>

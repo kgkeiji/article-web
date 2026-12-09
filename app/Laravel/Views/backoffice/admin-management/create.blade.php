@@ -10,14 +10,14 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">
                 <div class="card border-0 shadow-sm">
-                    <form action="" method="POST" novalidate>
+                    <form action="" method="POST">
                         @csrf
                         <div class="card-body p-3 p-md-4">
                             <div class="mb-3">
                                 <label for="name" class="form-label fw-semibold">Name <span
                                         class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="name" name="name"
-                                    value="{{ old('name') }}">
+                                    value="{{ old('name') }}" required minlength="2" maxlength="255">
                                 @error('name')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror
@@ -26,7 +26,7 @@
                                 <label for="email" class="form-label fw-semibold">Email Address<span
                                         class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="email" name="email"
-                                    value="{{ old('email') }}">
+                                    value="{{ old('email') }}" required maxlength="255">
                                 @error('email')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror
@@ -35,7 +35,10 @@
                                 <label for="password" class="form-label fw-semibold">Password <span
                                         class="text-danger">*</span></label>
                                 <div class="password-input-wrapper position-relative">
-                                    <input type="password" class="form-control" id="password" name="password">
+                                    <input type="password" class="form-control" id="password" name="password"
+                                        required minlength="8" maxlength="255"
+                                        pattern="(?=.*\p{L})(?=.*\p{N}).{8,255}"
+                                        title="At least 8 characters, including a letter and a number.">
                                     <button class="password-toggle" type="button" data-password-toggle
                                         aria-label="Show password" aria-controls="password"
                                         aria-pressed="false">
@@ -51,7 +54,7 @@
                                         class="text-danger">*</span></label>
                                 <div class="password-input-wrapper position-relative">
                                     <input type="password" class="form-control" id="password_confirmation"
-                                        name="password_confirmation">
+                                        name="password_confirmation" required minlength="8" maxlength="255">
                                     <button class="password-toggle" type="button" data-password-toggle
                                         aria-label="Show password" aria-controls="password_confirmation"
                                         aria-pressed="false">

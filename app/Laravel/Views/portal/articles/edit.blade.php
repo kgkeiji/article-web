@@ -18,7 +18,10 @@
                     <div class="mb-3">
                         <label for="name" class="form-label fw-semibold">Title</label>
                         <input id="name" name="name" value="{{ old('name', $article->name) }}"
-                            class="form-control @error('name') is-invalid @enderror">
+                            class="form-control @error('name') is-invalid @enderror"
+                            required minlength="2" maxlength="100"
+                            pattern="[A-Za-z0-9'.\s\-]+"
+                            title="2-100 characters: letters, numbers, spaces, apostrophes, periods or hyphens.">
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

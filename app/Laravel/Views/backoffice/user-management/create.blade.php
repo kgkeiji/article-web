@@ -14,7 +14,7 @@
             <div class="row justify-content-center">
                 <div class="col-12 col-lg-8 col-xl-7">
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                        <form action="" method="POST" novalidate>
+                        <form action="" method="POST">
                             @csrf
                             <div class="card-body p-3 p-md-4">
                                 <div class="row g-3">
@@ -23,7 +23,8 @@
                                             Name <span class="text-danger">*</span>
                                         </label>
                                         <input type="text" class="form-control" id="name" name="name"
-                                            value="{{ old('name') }}" placeholder="Enter your full name">
+                                            value="{{ old('name') }}" placeholder="Enter your full name"
+                                            required minlength="2" maxlength="255">
                                         @if ($errors->first('name'))
                                             <div class="text-left">
                                                 <small class="text-danger">
@@ -38,7 +39,8 @@
                                             Email Address <span class="text-danger">*</span>
                                         </label>
                                         <input type="email" class="form-control" id="email" name="email"
-                                            value="{{ old('email') }}" placeholder="Enter your email address">
+                                            value="{{ old('email') }}" placeholder="Enter your email address"
+                                            required maxlength="255">
                                         @if ($errors->first('email'))
                                             <div class="text-left">
                                                 <small class="text-danger">
@@ -58,7 +60,10 @@
                                         </label>
                                         <div class="password-input-wrapper position-relative">
                                             <input type="password" class="form-control" id="password" name="password"
-                                                placeholder="Enter a password">
+                                                placeholder="Enter a password"
+                                                required minlength="8" maxlength="255"
+                                                pattern="(?=.*\p{L})(?=.*\p{N}).{8,255}"
+                                                title="At least 8 characters, including a letter and a number.">
                                             <button class="password-toggle" type="button" data-password-toggle
                                                 aria-label="Show password"
                                                 aria-controls="password" aria-pressed="false">
@@ -80,7 +85,8 @@
                                         </label>
                                         <div class="password-input-wrapper position-relative">
                                             <input type="password" class="form-control" id="password_confirmation"
-                                                name="password_confirmation" placeholder="Confirm the password">
+                                                name="password_confirmation" placeholder="Confirm the password"
+                                                required minlength="8" maxlength="255">
                                             <button class="password-toggle" type="button" data-password-toggle
                                                 aria-label="Show password"
                                                 aria-controls="password_confirmation" aria-pressed="false">

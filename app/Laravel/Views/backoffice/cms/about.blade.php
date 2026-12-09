@@ -77,7 +77,7 @@
                                         <span class="text-danger">*</span>
                                     </label>
 
-                                    <input type="text"
+                                    <input type="text" required minlength="3" maxlength="255"
                                         class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
                                         name="title[{{ $section }}]" id="title-{{ $section }}"
                                         placeholder="Enter {{ strtolower($details['label']) }} title"

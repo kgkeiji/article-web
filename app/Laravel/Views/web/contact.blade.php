@@ -56,7 +56,7 @@
             Fields marked <span class="required-mark" aria-hidden="true">*</span> are required.
           </p>
 
-          <form action="{{ route('web.contact') }}" method="POST" class="row g-3" novalidate>
+          <form action="{{ route('web.contact') }}" method="POST" class="row g-3">
             @csrf
 
             <div class="col-12 col-md-6">
@@ -66,7 +66,8 @@
               </label>
               <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
                      name="name" placeholder="Enter your name" autocomplete="name"
-                     value="{{ old('name') }}" aria-required="true" maxlength="100"
+                     required minlength="2" maxlength="100" pattern="[\p{L}\p{M}\s'.\-]+"
+                     value="{{ old('name') }}" aria-required="true"
                      @error('name') aria-describedby="name-error" aria-invalid="true" @enderror>
               @error('name')
               <div class="invalid-feedback" id="name-error">{{ $message }}</div>
@@ -79,7 +80,8 @@
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
-                     name="email" placeholder="name@example.com" autocomplete="email" maxlength="255"
+                     name="email" placeholder="name@example.com" autocomplete="email"
+                     required maxlength="255"
                      value="{{ old('email') }}" aria-required="true"
                      @error('email') aria-describedby="email-error" aria-invalid="true" @enderror>
               @error('email')
@@ -93,7 +95,8 @@
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <input type="text" class="form-control @error('subject') is-invalid @enderror"
-                     id="subject" name="subject" placeholder="What is your message about?" maxlength="150"
+                     id="subject" name="subject" placeholder="What is your message about?"
+                     required minlength="3" maxlength="150"
                      value="{{ old('subject') }}" aria-required="true"
                      @error('subject') aria-describedby="subject-error" aria-invalid="true" @enderror>
               @error('subject')
@@ -107,7 +110,8 @@
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <textarea class="form-control @error('message') is-invalid @enderror" id="message"
-                        name="message" rows="6" placeholder="Write your message here..." maxlength="5000"
+                        name="message" rows="6" placeholder="Write your message here..."
+                        required minlength="10" maxlength="5000"
                         aria-required="true"
                         @error('message') aria-describedby="message-error"
                         aria-invalid="true" @enderror>{{ old('message') }}</textarea>
