@@ -15,15 +15,6 @@
                 <h1 class="display-4 fw-bold mb-3 text-dark">
                     {{ $article ? $article->name : 'The Art of Building Creative Worlds' }}
                 </h1>
-
-                <p class="lead text-primary mb-4">
-                    @if ($article)
-                        {{ Str::limit(strip_tags($article->description), 180) }}
-                    @else
-                        Discover how imagination, creativity, and thoughtful design bring extraordinary digital worlds to
-                        life.
-                    @endif
-                </p>
             </div>
 
             <div class="col-md-6">
