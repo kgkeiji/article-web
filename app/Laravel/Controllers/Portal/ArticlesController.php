@@ -99,7 +99,7 @@ class ArticlesController extends Controller
     {
         $article = Article::where('user_id', $request->user('user')->id)->find($id);
 
-        if (!$this->data['article']) {
+        if (!$article) {
             return view('errors.404');
         }
 
