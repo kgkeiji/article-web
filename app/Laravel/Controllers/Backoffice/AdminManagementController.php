@@ -162,7 +162,7 @@ class AdminManagementController extends Controller
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Admin account successfully deleted.');
-            return redirect()->route('backoffice.admin-management.index');
+            return redirect()->route('backoffice.admin_management.index');
         } catch (Throwable $e) {
             Log::error('Failed to delete admin account.', ['exception' => $e]);
             session()->flash('notification-status', 'failed');
