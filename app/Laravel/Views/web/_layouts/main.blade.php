@@ -8,13 +8,13 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
     @include('web._components.topbar')
 
-    <div class="container">
+    <main id="main-content" class="site-main">
         @yield('content')
-    </div>
-
-    </div>
+    </main>
 
     @include('web._components.footer')
     @include('web._components.scripts')

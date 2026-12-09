@@ -1,130 +1,129 @@
 @extends('web._layouts.main')
 
 @section('content')
-    <main class="flex-fill d-flex align-items-center justify-content-center">
-        <div class="container py-5">
-            <div class="contact-card bg-light text-dark shadow rounded-4 p-4 p-md-5">
+    <div class="container contact-page">
+        <header class="page-header">
+            <p class="eyebrow">Contact</p>
+            <h1 class="page-title">Get in touch</h1>
+            <p class="page-lead">
+                Have a question, suggestion, or something worth sharing? We'd love to hear from you.
+            </p>
+        </header>
 
-                <div class="text-center text-md-end mb-5">
-                    <h1 class="display-4 fw-bold mb-3">Get in Touch</h1>
-                    <div class="lead text-secondary mb-0">
-                        Have a question, suggestion, or something worth sharing?<br>We'd love to hear from you.
+        @if (session('notification-status') === 'success')
+            <div class="alert alert-success mb-4" role="status">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span>{{ session('notification-msg') }}</span>
+            </div>
+        @elseif (session('notification-status'))
+            <div class="alert alert-danger mb-4" role="alert">
+                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                <span>{{ session('notification-msg') }}</span>
+            </div>
+        @endif
+
+        <div class="row g-4 g-lg-5 align-items-start">
+            <div class="col-lg-5">
+                <div class="contact-aside">
+                    <h2>{{ $contactSections->get('conversation')?->title ?? "Let's start a conversation." }}</h2>
+                    <div class="prose mb-4">
+                        {!! $contactSections->get('conversation')?->content ??
+                            "Whether you have feedback about our articles, need assistance, or simply want to connect, feel free to send us a message. We're always happy to hear from our readers." !!}
+                    </div>
+
+                    <div class="mb-4">
+                        <h3>{{ $contactSections->get('help')?->title ?? 'What can we help you with?' }}</h3>
+                        <div class="prose">
+                            {!! $contactSections->get('help')?->content ??
+                                '<ul><li>Article inquiries and suggestions</li><li>Feedback and recommendations</li><li>Technical support and assistance</li><li>General questions and collaborations</li></ul>' !!}
+                        </div>
+                    </div>
+
+                    <div class="contact-note">
+                        {!! $contactSections->get('closing')?->content ??
+                            'Your thoughts matter. Every message helps us make TheArticle a better place for readers and creators.' !!}
                     </div>
                 </div>
+            </div>
 
-                <div class="row g-5">
-                    @if (session('notification-status') === 'success')
+            <div class="col-lg-7">
+                <div class="contact-form-card">
+                    <h2>Send us a message</h2>
+                    <p class="contact-form-intro">
+                        Share a little detail below and we'll point your message to the right place.
+                    </p>
+                    <p class="contact-required-note">
+                        Fields marked <span class="required-mark" aria-hidden="true">*</span> are required.
+                    </p>
+
+                    <form action="{{ route('web.contact') }}" method="POST" class="row g-3" novalidate>
+                        @csrf
+
+                        <div class="col-12 col-md-6">
+                            <label for="name" class="form-label">
+                                Full name
+                                <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
+                                name="name" placeholder="Enter your name" autocomplete="name"
+                                value="{{ old('name') }}" aria-required="true"
+                                @error('name') aria-describedby="name-error" aria-invalid="true" @enderror>
+                            @error('name')
+                                <div class="invalid-feedback" id="name-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="form-label">
+                                Email address
+                                <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
+                                name="email" placeholder="name@example.com" autocomplete="email"
+                                value="{{ old('email') }}" aria-required="true"
+                                @error('email') aria-describedby="email-error" aria-invalid="true" @enderror>
+                            @error('email')
+                                <div class="invalid-feedback" id="email-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <div class="col-12">
-                            <div class="alert alert-success mb-0" role="status">
-                                {{ session('notification-msg') }}
-                            </div>
+                            <label for="subject" class="form-label">
+                                Subject
+                                <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="text" class="form-control @error('subject') is-invalid @enderror"
+                                id="subject" name="subject" placeholder="What is your message about?"
+                                value="{{ old('subject') }}" aria-required="true"
+                                @error('subject') aria-describedby="subject-error" aria-invalid="true" @enderror>
+                            @error('subject')
+                                <div class="invalid-feedback" id="subject-error">{{ $message }}</div>
+                            @enderror
                         </div>
-                    @elseif (session('notification-status'))
+
                         <div class="col-12">
-                            <div class="alert alert-danger mb-0" role="alert">
-                                {{ session('notification-msg') }}
-                            </div>
-                        </div>
-                    @endif
-
-                    <!-- Contact Information -->
-                    <div class="col-12 col-md-5">
-                        <h4 class="fw-bold mb-3">
-                            {{ $contactSections->get('conversation')->title ?? "Let's start a conversation." }}</h4>
-
-                        <div class="text-secondary mb-4">{!! $contactSections->get('conversation')->content ??
-                            "Whether you have feedback about our articles, need assistance,\nor simply want to connect, feel free to send us a message.\nWe're always happy to hear from our readers." !!}</div>
-
-                        <div class="contact-info mb-4">
-                            <h6 class="fw-bold mb-2">
-                                {{ $contactSections->get('help')->title ?? 'What can we help you with?' }}</h6>
-                            <div class="text-secondary">{!! $contactSections->get('help')->content ??
-                                '<ul><li>Article inquiries and suggestions</li><li>Feedback and recommendations</li><li>Technical support and assistance</li><li>General questions and collaborations</li></ul>' !!}</div>
+                            <label for="message" class="form-label">
+                                Your message
+                                <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <textarea class="form-control @error('message') is-invalid @enderror" id="message"
+                                name="message" rows="6" placeholder="Write your message here..."
+                                aria-required="true"
+                                @error('message') aria-describedby="message-error" aria-invalid="true" @enderror>{{ old('message') }}</textarea>
+                            @error('message')
+                                <div class="invalid-feedback" id="message-error">{{ $message }}</div>
+                            @enderror
                         </div>
 
-                        <div class="border-start border-primary border-3 ps-3">
-                            <div class="text-secondary mb-0">{!! $contactSections->get('closing')->content ??
-                                'Your thoughts matter. Every message helps us make TheArticle a better place for readers and creators.' !!}</div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                Send message
+                                <i class="bi bi-send" aria-hidden="true"></i>
+                            </button>
                         </div>
-                    </div>
-
-                    <!-- Contact Form -->
-                    <div class="col-12 col-md-7">
-                        <form action="" method="POST" class="row g-3" novalidate>
-                            @csrf
-
-                            <div class="col-12 col-md-6">
-                                <label for="name" class="form-label fw-semibold">
-                                    Full Name
-                                </label>
-                                <input type="text" class="form-control form-control-lg @error('name') is-invalid @enderror" id="name" name="name"
-                                    placeholder="Enter your name" autocomplete="name" value="{{ old('name') }}">
-                                @error('name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label for="email" class="form-label fw-semibold">
-                                    Email Address
-                                </label>
-                                <input type="email" class="form-control form-control-lg @error('email') is-invalid @enderror" id="email" name="email"
-                                    placeholder="name@example.com" autocomplete="email" value="{{ old('email') }}">
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12">
-                                <label for="subject" class="form-label fw-semibold">
-                                    Subject
-                                </label>
-                                <input type="text" class="form-control form-control-lg @error('subject') is-invalid @enderror" id="subject" name="subject"
-                                    placeholder="What is your message about?" value="{{ old('subject') }}">
-                                @error('subject')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12">
-                                <label for="message" class="form-label fw-semibold">
-                                    Your Message
-                                </label>
-                                <textarea class="form-control @error('message') is-invalid @enderror" id="message" name="message"
-                                    rows="6" placeholder="Write your message here...">{{ old('message') }}</textarea>
-                                @error('message')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary btn-lg px-4">
-                                    Send Message
-                                </button>
-                            </div>
-
-                        </form>
-                    </div>
-
+                    </form>
                 </div>
             </div>
         </div>
-    </main>
-@endsection
-
-@section('page-styles')
-    <style>
-        body {
-            background: #FAFAFA;
-        }
-
-        .contact-card {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        textarea.form-control {
-            resize: vertical;
-        }
-    </style>
+    </div>
 @endsection
