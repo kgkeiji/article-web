@@ -1,268 +1,119 @@
 @extends('web._layouts.main')
 
 @section('content')
-    <main class="d-flex flex-column">
-        <!-- row 1 hero section -->
-        <div class="row row-align gy-4 py-5 align-items-center justify-content-center">
-            <!-- first col -->
-            <div class="col-md-6 py-5">
-                <h1 class="display-4 fw-bold mb-3">Article Management</h1>
-                <p class="lead mb-4">
-                    Manage, organize, and publish articles with ease.
-                </p>
-                <div class="d-flex gap-2">
-                    <a href="{{ route('web.about') }}" class="btn btn-primary btn-lg">
-                        See More
-                    </a>
-                    <a href="{{ route('web.contact') }}" class="btn btn-secondary btn-lg">
-                        Know More
-                    </a>
-                </div>
-            </div>
-            <!-- second col -->
-            <div class="col-md-6 text-center">
-                <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        <div class="carousel-item active">
-                            <img src="{{ 'assets/images/diorama.png' }}" class="img-fluid d-block w-100" alt="...">
-                        </div>
-                        <div class="carousel-item">
-                            <img src="{{ 'assets/images/background 1.jpg' }}" class="img-fluid d-block w-100"
-                                alt="...">
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
-                        data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Previous</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying"
-                        data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Next</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <!-- row 2 cards -->
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4 py-5 text-center">
-            <div class="col">
-                <div class="card h-100 d-flex flex-column justify-content-center align-items-center py-5">
-                    <img src="{{ 'assets/images/1 content creation.png' }}" class="card-img-top w-50 h-auto opacity-75"
-                        alt="Content Creation">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('card_1')->title ?? 'Content Creation' }}
-                        </h5>
-                        <p class="card-text">{!! $homeSections->get('card_1')->content ??
-                            'Create, edit, and publish articles effortlessly with an organized content management system.' !!}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card h-100 d-flex flex-column justify-content-center align-items-center py-5 ">
-                    <img src="{{ 'assets/images/2 fresh experience.png' }}" class="card-img-top w-50 h-auto opacity-75"
-                        alt="Fresh Experience">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('card_2')->title ?? 'Fresh Experience' }}
-                        </h5>
-                        <p class="card-text">{!! $homeSections->get('card_2')->content ??
-                            'Keep your website engaging with regularly updated articles and fresh content.' !!}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card h-100 d-flex flex-column justify-content-center align-items-center py-5">
-                    <img src="{{ 'assets/images/3 great community.png' }}" class="card-img-top w-50 h-auto opacity-75"
-                        alt="Great Community">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('card_3')->title ?? 'Great Community' }}</h5>
-                        <p class="card-text">{!! $homeSections->get('card_3')->content ??
-                            'Build stronger connections with your audience through informative and engaging articles.' !!}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card h-100 d-flex flex-column justify-content-center align-items-center py-5">
-                    <img src="{{ 'assets/images/4 modern design.png' }}" class="card-img-top w-50 h-auto opacity-75"
-                        alt="Modern Design">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $homeSections->get('card_4')->title ?? 'Modern Design' }}</h5>
-                        <p class="card-text">{!! $homeSections->get('card_4')->content ??
-                            'Enjoy a clean, user-friendly, and responsive interface designed for seamless content management' !!}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="container">
+        @include('web._components.featured-articles')
 
-        @if ($featuredArticles->isNotEmpty())
-            <section class="py-5" aria-labelledby="featured-articles-heading">
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <span class="featured-heading-mark" aria-hidden="true"></span>
-                    <h2 class="h3 fw-bold mb-0" id="featured-articles-heading">Featured Articles</h2>
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="row gy-5 align-items-center">
+                <div class="col-lg-6">
+                    <p class="eyebrow">Editorial publishing</p>
+                    <h1 class="hero-title" id="hero-heading">Articles, managed with care.</h1>
+                    <p class="hero-lead">
+                        Write, organize, and publish stories in one place — from the first draft to the front page.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ route('web.articles') }}" class="btn btn-primary btn-lg">
+                            Explore articles
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ route('web.about') }}" class="btn btn-outline-primary btn-lg">
+                            About TheArticle
+                        </a>
+                    </div>
                 </div>
 
-                <div id="featuredArticlesCarousel" class="carousel slide featured-carousel"
-                    @if ($featuredArticles->count() > 1) data-bs-ride="carousel" data-bs-interval="7000" @endif>
-                    <div class="carousel-inner rounded-4">
-                        @foreach ($featuredArticles as $article)
-                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
-                                <a href="{{ route('web.article', $article->id) }}"
-                                    class="featured-card d-flex flex-column flex-md-row text-decoration-none">
-                                    @if ($article->filename && $article->directory)
-                                        <img src="{{ rtrim($article->directory, '/') . '/' . $article->filename }}"
-                                            alt="{{ $article->name }}" class="featured-card-image"
-                                            onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
-                                    @else
-                                        <img src="{{ asset('assets/images/diorama.png') }}"
-                                            alt="Creative digital landscape" class="featured-card-image">
-                                    @endif
-                                    <div class="featured-card-content d-flex flex-column justify-content-center">
-                                        <span class="badge rounded-pill text-bg-primary align-self-start mb-3">
-                                            Featured
-                                        </span>
-                                        <h3 class="display-6 fw-bold mb-3">{{ $article->name }}</h3>
-                                        <p class="text-body-secondary mb-4">
-                                            {{ Str::limit(strip_tags($article->description), 220) }}
-                                        </p>
-                                        <div class="d-flex flex-wrap align-items-center gap-3 text-body-secondary">
-                                            @if ($article->user)
-                                                <span>By {{ $article->user->name }}</span>
-                                            @endif
-                                            <span>{{ $article->created_at->diffForHumans() }}</span>
-                                            <span class="fw-semibold text-primary">Read article <span
-                                                    aria-hidden="true">&rarr;</span></span>
-                                        </div>
-                                    </div>
-                                </a>
+                <div class="col-lg-6">
+                    <div id="homeHeroCarousel" class="carousel slide hero-carousel" data-bs-touch="true">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img src="{{ asset('assets/images/background 1.jpg') }}"
+                                    alt="A writer working at a laptop with notes and coffee" width="693" height="442"
+                                    fetchpriority="high">
                             </div>
-                        @endforeach
-                    </div>
-
-                    @if ($featuredArticles->count() > 1)
-                        <div class="carousel-indicators position-static mb-0 mt-3">
-                            @foreach ($featuredArticles as $article)
-                                <button type="button" data-bs-target="#featuredArticlesCarousel"
-                                    data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}"
-                                    @if ($loop->first) aria-current="true" @endif
-                                    aria-label="Show featured article {{ $loop->iteration }}"></button>
-                            @endforeach
+                            <div class="carousel-item">
+                                <img src="{{ asset('assets/images/diorama.png') }}"
+                                    alt="A desk arranged with a tablet, notebook, and creative tools" width="740"
+                                    height="476" loading="lazy">
+                            </div>
                         </div>
-                        <button class="carousel-control-prev" type="button" data-bs-target="#featuredArticlesCarousel"
-                            data-bs-slide="prev" aria-label="Previous featured article">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+
+                        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="0"
+                                class="active" aria-current="true" aria-label="Show first image"></button>
+                            <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="1"
+                                aria-label="Show second image"></button>
+                        </div>
+
+                        <button class="carousel-control-prev" type="button" data-bs-target="#homeHeroCarousel"
+                            data-bs-slide="prev">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="visually-hidden">Previous image</span>
                         </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#featuredArticlesCarousel"
-                            data-bs-slide="next" aria-label="Next featured article">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <button class="carousel-control-next" type="button" data-bs-target="#homeHeroCarousel"
+                            data-bs-slide="next">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            <span class="visually-hidden">Next image</span>
                         </button>
-                    @endif
+                    </div>
                 </div>
-            </section>
-        @endif
+            </div>
+        </section>
 
-    </main>
-@endsection
+        <section class="platform-section" aria-labelledby="platform-heading">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-4">
+                    <div class="platform-intro">
+                        <p class="eyebrow">The platform</p>
+                        <h2 id="platform-heading">Everything you need to publish with confidence.</h2>
+                        <p class="platform-copy mb-0">
+                            A focused workspace for writing, organizing, and sharing stories — designed to keep the
+                            attention on the work that matters.
+                        </p>
+                    </div>
+                </div>
 
-@section('page-styles')
-    <style>
-        body {
-            background: #FAFAFA;
-        }
-
-        #hero-img {
-            transition: all 0.3s ease;
-        }
-
-        #hero-img:hover {
-            transform: scale(1.01);
-        }
-
-        .card {
-            box-shadow: var(--app-shadow);
-        }
-
-        .featured-heading-mark {
-            width: 4px;
-            height: 1.75rem;
-            border-radius: 1rem;
-            background: var(--bs-primary);
-        }
-
-        .featured-carousel {
-            position: relative;
-        }
-
-        .featured-card {
-            min-height: 360px;
-            overflow: hidden;
-            color: inherit;
-            background: var(--bs-body-bg);
-            border: 1px solid var(--bs-border-color);
-            border-radius: 1rem;
-            box-shadow: var(--app-shadow);
-        }
-
-        .featured-card:hover h3 {
-            color: var(--bs-primary);
-        }
-
-        .featured-card-image {
-            width: 100%;
-            min-height: 240px;
-            object-fit: cover;
-        }
-
-        .featured-card-content {
-            flex: 1;
-            padding: clamp(1.5rem, 4vw, 3.5rem);
-        }
-
-        .featured-carousel .carousel-control-prev,
-        .featured-carousel .carousel-control-next {
-            top: 50%;
-            bottom: auto;
-            width: 2.75rem;
-            height: 2.75rem;
-            border-radius: 50%;
-            background: rgba(33, 37, 41, .72);
-            transform: translateY(-50%);
-        }
-
-        .featured-carousel .carousel-control-prev {
-            left: .75rem;
-        }
-
-        .featured-carousel .carousel-control-next {
-            right: .75rem;
-        }
-
-        .featured-carousel .carousel-indicators button {
-            width: .65rem;
-            height: .65rem;
-            border: 0;
-            border-radius: 50%;
-            background-color: var(--bs-primary);
-        }
-
-        @media (min-width: 768px) {
-            .featured-card-image {
-                width: 44%;
-                min-height: 360px;
-            }
-        }
-
-        @media (max-width: 425px) {
-
-            .carousel-item img {
-                height: 320px;
-            }
-        }
-
-        @media (min-width: 1440px) {
-
-            .carousel-item img {
-                height: 520px;
-            }
-        }
-    </style>
+                <div class="col-lg-8">
+                    <div class="row row-cols-1 row-cols-sm-2 g-3">
+                        <div class="col">
+                            <div class="feature-card">
+                                <img src="{{ asset('assets/images/1 content creation.png') }}" alt=""
+                                    class="feature-icon" width="48" height="48" loading="lazy">
+                                <h3>{{ $homeSections->get('card_1')?->title ?? 'Content Creation' }}</h3>
+                                <p>{!! $homeSections->get('card_1')?->content ??
+                                    'Create, edit, and publish articles effortlessly with an organized content management system.' !!}</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="feature-card">
+                                <img src="{{ asset('assets/images/2 fresh experience.png') }}" alt=""
+                                    class="feature-icon" width="48" height="48" loading="lazy">
+                                <h3>{{ $homeSections->get('card_2')?->title ?? 'Fresh Experience' }}</h3>
+                                <p>{!! $homeSections->get('card_2')?->content ??
+                                    'Keep your website engaging with regularly updated articles and fresh content.' !!}</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="feature-card">
+                                <img src="{{ asset('assets/images/3 great community.png') }}" alt=""
+                                    class="feature-icon" width="48" height="48" loading="lazy">
+                                <h3>{{ $homeSections->get('card_3')?->title ?? 'Great Community' }}</h3>
+                                <p>{!! $homeSections->get('card_3')?->content ??
+                                    'Build stronger connections with your audience through informative and engaging articles.' !!}</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="feature-card">
+                                <img src="{{ asset('assets/images/4 modern design.png') }}" alt=""
+                                    class="feature-icon" width="48" height="48" loading="lazy">
+                                <h3>{{ $homeSections->get('card_4')?->title ?? 'Modern Design' }}</h3>
+                                <p>{!! $homeSections->get('card_4')?->content ??
+                                    'Enjoy a clean, user-friendly, and responsive interface designed for seamless content management' !!}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 @endsection
