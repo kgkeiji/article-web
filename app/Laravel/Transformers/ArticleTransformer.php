@@ -14,9 +14,11 @@ class ArticleTransformer extends TransformerAbstract
     public function transform(Article $article)
     {
         return [
+            'author' => $article->user->name,
             'id' => $article->id ?: 0,
             'name' => $article->name ?: "",
             'description' => $article->description ?: "",
+            'views' => $article->view ?: 0,
             'date_created' => $this->date_response($article->created_at),
             'date_modified' => $this->date_response($article->updated_at),
             'image' => $this->image_response($article->directory, $article->filename)
