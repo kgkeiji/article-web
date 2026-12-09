@@ -11,7 +11,7 @@ class AccountUpdateRequest extends RequestManager
     {
         if ($this->has('name')) {
             $this->merge([
-                'name' => strtoupper((string) $this->input('name')),
+                'name' => strtoupper((string)$this->input('name')),
             ]);
         }
     }
@@ -20,7 +20,7 @@ class AccountUpdateRequest extends RequestManager
     {
         $id = $this->route('id') ?? auth('admin')->id();
         return [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|between:2,255',
             'email' => [
                 'required',
                 'email',
