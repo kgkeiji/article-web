@@ -2,7 +2,8 @@
     class="list-group-item list-group-item-action article-card d-flex flex-column flex-sm-row gap-3 shadow-sm text-decoration-none">
     @if ($article->filename && $article->directory)
         <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
-            alt="{{ $article->name }}" class="article-card-image">
+            alt="{{ $article->name }}" class="article-card-image"
+            onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
     @else
         <img src="{{ asset('assets/images/diorama.png') }}" alt="Creative digital landscape"
             class="article-card-image">

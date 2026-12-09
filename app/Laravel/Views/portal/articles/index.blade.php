@@ -41,12 +41,12 @@
                                         @if ($article->filename && $article->directory)
                                             <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
                                                 alt="{{ $article->name }}" class="rounded object-fit-cover" width="56"
-                                                height="56">
+                                                height="56"
+                                                onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
                                         @else
-                                            <div class="bg-body-secondary rounded d-flex align-items-center justify-content-center text-body-secondary"
-                                                style="width: 56px; height: 56px;">
-                                                <i class="bi bi-image"></i>
-                                            </div>
+                                            <img src="{{ asset('assets/images/diorama.png') }}"
+                                                alt="Default article image" class="rounded object-fit-cover" width="56"
+                                                height="56">
                                         @endif
                                     </td>
                                     <td class="py-3 fw-medium">
@@ -132,12 +132,12 @@
                                         @if ($article->filename && $article->directory)
                                             <img src="{{ rtrim($article->directory, '/') . '/thumbnails/' . $article->filename }}"
                                                 alt="{{ $article->name }}" class="rounded object-fit-cover" width="56"
-                                                height="56">
+                                                height="56"
+                                                onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
                                         @else
-                                            <div class="bg-body-secondary rounded d-flex align-items-center justify-content-center text-body-secondary"
-                                                style="width: 56px; height: 56px;">
-                                                <i class="bi bi-image"></i>
-                                            </div>
+                                            <img src="{{ asset('assets/images/diorama.png') }}"
+                                                alt="Default article image" class="rounded object-fit-cover" width="56"
+                                                height="56">
                                         @endif
                                     </td>
                                     <td class="py-3 fw-medium">{{ $article->name }}</td>

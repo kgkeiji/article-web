@@ -18,7 +18,7 @@ Route::group(['as' => 'api.', 'namespace' => $namespace, 'middleware' => ['api']
     Route::group(['as' => 'admin.', 'namespace' => 'Backoffice', 'prefix' => 'admin',], function () {
         include_once app_path('Laravel/Routes/Api/Backoffice/Auth.php');
 
-        Route::group(['middleware' => 'api.auth:admin-api'], function () {
+        Route::group(['middleware' => 'api.auth:admin_api'], function () {
             include_once app_path('Laravel/Routes/Api/Backoffice/UserManagement.php');
             include_once app_path('Laravel/Routes/Api/Backoffice/AdminManagement.php');
 
