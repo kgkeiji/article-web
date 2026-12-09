@@ -112,6 +112,10 @@ class MainController extends Controller
                 ->where('is_active', true)
                 ->findOrFail($id);
 
+            if (!$this->data['article']) {
+                return view('errors.404');
+            }
+
             $incrementViews($this->data['article']);
         }
 
