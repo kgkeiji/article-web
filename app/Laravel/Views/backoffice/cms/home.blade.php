@@ -103,7 +103,10 @@
                 </div>
             @endforeach
 
-            <div class="d-flex justify-content-end mt-4">
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="{{ route('backoffice.dashboard') }}" class="btn btn-outline-secondary px-4 py-2">
+                    Cancel
+                </a>
                 <button type="submit" class="btn btn-primary px-4 py-2">
                     <i class="bi bi-check-circle me-2"></i>
                     Save Changes
