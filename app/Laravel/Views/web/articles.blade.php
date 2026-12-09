@@ -152,7 +152,7 @@
             background: var(--bs-body-bg);
             border: 1px solid var(--bs-border-color);
             border-radius: 1rem;
-            box-shadow: 0 1rem 2.5rem rgba(33, 37, 41, .08);
+            box-shadow: var(--app-shadow);
         }
 
         .featured-card:hover h3 {
@@ -208,14 +208,14 @@
         .article-card {
             color: inherit;
             border: 1px solid var(--bs-border-color);
-            border-radius: .875rem !important;
+            border-radius: var(--app-radius) !important;
             padding: 1rem;
-            transition: transform .2s ease, box-shadow .2s ease;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
 
         .article-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 .75rem 1.75rem rgba(33, 37, 41, .12) !important;
+            border-color: #adb5bd;
+            box-shadow: var(--app-shadow) !important;
         }
 
         @media (min-width: 768px) {

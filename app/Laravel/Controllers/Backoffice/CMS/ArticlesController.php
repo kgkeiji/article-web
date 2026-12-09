@@ -14,7 +14,7 @@ class ArticlesController extends Controller
     {
         $data = [
             'page_title' => 'Backoffice Articles',
-            'articles' => Article::with('user')->latest()->paginate(15),
+            'articles' => Article::with('user')->latest()->paginate(10),
         ];
 
         return view('backoffice.cms.articles', $data);

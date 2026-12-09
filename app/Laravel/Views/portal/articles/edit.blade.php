@@ -1,13 +1,13 @@
 @extends('portal._layouts.main')
 
 @section('content')
-    <div class="container py-4 py-md-5" style="max-width: 1040px;">
-        <div class="mb-4">
-            <p class="text-uppercase text-primary fw-semibold small mb-1" style="letter-spacing: 0.05em;">
+    <div class="app-main py-4 py-md-5">
+        <div class="app-page-header">
+            <p class="app-page-eyebrow">
                 Content Management
             </p>
-            <h1 class="h3 fw-bold text-dark mb-1">Edit Article</h1>
-            <p class="text-secondary mb-0">Update your article details and content.</p>
+            <h1 class="app-page-title">Edit Article</h1>
+            <p class="app-page-description">Update your article details and content.</p>
         </div>
 
         <div class="card shadow-sm border-0">

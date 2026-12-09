@@ -1,14 +1,14 @@
 @extends('backoffice._layouts.main')
 
 @section('content')
-    <main class="container py-4 py-md-5" style="max-width: 1040px;">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <main class="app-main py-4 py-md-5">
+        <div class="app-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div>
-                <p class="text-uppercase text-primary fw-semibold small mb-1" style="letter-spacing: 0.05em;">
+                <p class="app-page-eyebrow">
                     Website Management
                 </p>
-                <h1 class="h3 fw-bold text-dark mb-1">Manage About Page Content</h1>
-                <p class="text-secondary mb-0">Manage the titles and content displayed on your About page.</p>
+                <h1 class="app-page-title">Manage About Page Content</h1>
+                <p class="app-page-description">Manage the titles and content displayed on your About page.</p>
             </div>
         </div>
 

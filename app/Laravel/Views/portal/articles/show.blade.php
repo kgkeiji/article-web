@@ -1,13 +1,14 @@
 @extends('portal._layouts.main')
 
 @section('content')
-    <div class="container py-4 py-md-5" style="max-width: 1040px;">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="app-main py-4 py-md-5">
+        <div class="app-page-header d-flex justify-content-between align-items-start gap-3">
             <div>
-                <p class="text-uppercase text-primary fw-semibold small mb-1" style="letter-spacing: 0.05em;">
+                <p class="app-page-eyebrow">
                     Content Management
                 </p>
-                <h1 class="h3 fw-bold text-dark mb-0">Article Details</h1>
+                <h1 class="app-page-title">Article Details</h1>
+                <p class="app-page-description">Review the title, image, and content of this article.</p>
             </div>
             <a href="{{ route('portal.articles.index') }}" class="btn btn-outline-secondary">Back to Articles</a>
         </div>

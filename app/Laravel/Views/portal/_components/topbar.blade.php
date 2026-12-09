@@ -1,4 +1,4 @@
-<nav class="navbar sticky-top bg-white shadow-sm px-3 py-2">
+<nav class="navbar sticky-top navbar-expand-md bg-white shadow-sm px-3 py-2">
 
     {{-- LEFT SECTION --}}
     <div class="d-flex align-items-center gap-2">
@@ -15,18 +15,9 @@
             <i class="bi bi-list fs-5"></i>
         </button>
 
-        <a class="navbar-brand mb-0 fw-semibold" href="#">
+        <a class="navbar-brand mb-0 fw-semibold" href="{{ route('portal.profile.show') }}">
             TheArticle CMS
         </a>
-
-        {{-- Search --}}
-        <div class="input-group d-none d-md-flex ms-2" style="width: 210px;">
-            <input type="search" class="form-control bg-body-tertiary border-0" placeholder="Search">
-
-            <span class="input-group-text bg-body-tertiary border-0">
-                <i class="bi bi-search text-secondary"></i>
-            </span>
-        </div>
     </div>
 
     {{-- RIGHT SECTION --}}

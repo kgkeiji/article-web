@@ -1,10 +1,11 @@
 @extends('backoffice._layouts.main')
 
 @section('content')
-    <main class="flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
-        <div class="mb-4">
-            <h2 class="h3 fw-medium mb-1">Create Admin</h2>
-            <p class="text-primary mb-0">Enter the administrator's information and password.</p>
+    <main class="app-main flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
+        <div class="app-page-header">
+            <p class="app-page-eyebrow">Account Management</p>
+            <h1 class="app-page-title">Create Admin</h1>
+            <p class="app-page-description">Enter the administrator's information and password.</p>
         </div>
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8 col-xl-7">

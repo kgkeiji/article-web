@@ -1,11 +1,12 @@
 @extends('backoffice._layouts.main')
 
 @section('content')
-    <main class="flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <main class="app-main flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
+        <div class="app-page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h3 class="fw-medium mb-1">Admin Management</h3>
-                <p class="text-primary small mb-0">Manage administrator accounts</p>
+                <p class="app-page-eyebrow">Account Management</p>
+                <h1 class="app-page-title">Admin Accounts</h1>
+                <p class="app-page-description">Manage administrator accounts and access.</p>
             </div>
             <a href="{{ route('backoffice.admin_management.create') }}" class="btn btn-primary">
                 <i class="bi bi-person-plus me-1"></i>Create Admin

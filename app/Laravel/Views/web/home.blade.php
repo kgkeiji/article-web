@@ -178,13 +178,7 @@
         }
 
         .card {
-            transition: all 0.3s ease;
-            box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
-
-        }
-
-        .card:hover {
-            transform: translateY(-5px) !important;
+            box-shadow: var(--app-shadow);
         }
 
         .featured-heading-mark {
@@ -205,7 +199,7 @@
             background: var(--bs-body-bg);
             border: 1px solid var(--bs-border-color);
             border-radius: 1rem;
-            box-shadow: 0 1rem 2.5rem rgba(33, 37, 41, .08);
+            box-shadow: var(--app-shadow);
         }
 
         .featured-card:hover h3 {

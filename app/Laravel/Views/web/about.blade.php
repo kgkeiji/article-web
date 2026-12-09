@@ -40,13 +40,15 @@
 
 @section('page-styles')
     <style>
-        h1,
-        p {
-            text-align: justify;
+        main .container {
+            max-width: 900px;
         }
 
-        .lead {
-            color: blue;
+        main img {
+            max-height: 420px;
+            border: 1px solid var(--app-border);
+            border-radius: var(--app-radius);
+            object-fit: cover;
         }
     </style>
 @endsection

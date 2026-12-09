@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="d-flex">
-        <main class="flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
+        <main class="app-main flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div class="app-page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <h3 class="fw-medium mb-1">Account Management</h3>
-                    <p class="text-primary small mb-0">
+                    <p class="app-page-eyebrow">Account Management</p>
+                    <h1 class="app-page-title">User Accounts</h1>
+                    <p class="app-page-description">
                         Manage and organize user accounts
                     </p>
                 </div>

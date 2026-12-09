@@ -120,27 +120,8 @@
             margin: 0 auto;
         }
 
-        .form-control {
-            border: 1px solid #dee2e6;
-            padding: 0.8rem 1rem;
-            background-color: #fff;
-        }
-
-        .form-control:focus {
-            border-color: var(--bs-primary);
-            box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.12);
-        }
-
         textarea.form-control {
             resize: vertical;
-        }
-
-        .btn {
-            transition: all 0.2s ease;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
         }
     </style>
 @endsection

@@ -1,14 +1,14 @@
 @extends('portal._layouts.main')
 
 @section('content')
-    <div class="container py-4 py-md-5" style="max-width: 1040px;">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div class="app-main py-4 py-md-5">
+        <div class="app-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div>
-                <p class="text-uppercase text-primary fw-semibold small mb-1" style="letter-spacing: 0.05em;">
+                <p class="app-page-eyebrow">
                     Content Management
                 </p>
-                <h1 class="h3 fw-bold text-dark mb-1">Manage Your Articles</h1>
-                <p class="text-secondary mb-0">Your articles are visible on the website only while you are logged in.</p>
+                <h1 class="app-page-title">Manage Your Articles</h1>
+                <p class="app-page-description">Create, edit, publish, and organize your article content.</p>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('portal.articles.create') }}" class="btn btn-primary">

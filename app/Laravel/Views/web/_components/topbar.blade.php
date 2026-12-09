@@ -1,12 +1,12 @@
-<nav class="navbar navbar-expand-lg bg-transparent">
-    <div class="container-fluid position-relative">
+<nav class="navbar navbar-expand-lg bg-transparent py-2">
+    <div class="container-fluid position-relative flex-nowrap gap-2">
         <a class="navbar-brand fst-italic" href="{{ route('web.home') }}">TheArticle</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-            <ul class="navbar-nav mb-2 mb-lg-0 position-lg-absolute start-50 translate-middle-x-lg">
+        <div class="collapse navbar-collapse justify-content-lg-end" id="navbarSupportedContent">
+            <ul class="navbar-nav mb-2 mb-lg-0 mt-2 mt-lg-0 position-lg-absolute start-50 translate-middle-x-lg">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('web.home') ? 'active' : '' }}"
                         @if (request()->routeIs('web.home')) aria-current="page" @endif
@@ -53,7 +53,7 @@
 
                             {{-- Profile --}}
                             <li>
-                                <a href="{{ route('portal.profile.show') }}" id="logoutBtn"
+                                <a href="{{ route('portal.profile.show') }}"
                                     class="dropdown-item text-primary rounded d-flex align-items-center gap-2 py-2">
 
                                     Profile

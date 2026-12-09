@@ -2,15 +2,16 @@
 
 @section('content')
   <div class="d-flex">
-    <main class="flex-grow-1 p-3 p-md-4 p-xxl-5" style="min-width:0">
+    <main class="app-main flex-grow-1 p-3 p-md-4 p-xxl-5" style="min-width:0">
 
       {{-- PAGE HEADER --}}
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="app-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h1 class="h3 fw-medium mb-1">Dashboard</h1>
-          <div class="small text-primary fw-medium">
+          <p class="app-page-eyebrow">Administration</p>
+          <h1 class="app-page-title">Dashboard</h1>
+          <p class="app-page-description">
             {{ now()->format('l · F j, Y') }}
-          </div>
+          </p>
         </div>
       </div>
 
@@ -152,14 +153,6 @@
 
 @section('page-styles')
   <style>
-    .card {
-      transition: box-shadow .2s ease;
-    }
-
-    .card:hover {
-      box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .08) !important;
-    }
-
     .stat-value {
       font-size: clamp(1.15rem, 4.5vw, 1.5rem);
     }

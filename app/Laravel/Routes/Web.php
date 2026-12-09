@@ -10,7 +10,7 @@ Route::group([
     'middleware' => ["web"]
 ], function () {
     Route::get('/', ['as' => 'home', 'uses' => 'MainController@index']);;
-    Route::get('about}', ['as' => 'about', 'uses' => 'MainController@about']);;
+    Route::get('about', ['as' => 'about', 'uses' => 'MainController@about']);;
     Route::get('contact', ['as' => 'contact', 'uses' => 'MainController@contact']);
     Route::post('contact', ['uses' => 'MainController@submitContact']);
     Route::get('articles', ['as' => 'articles', 'uses' => 'MainController@articles']);

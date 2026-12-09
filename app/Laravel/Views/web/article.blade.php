@@ -101,7 +101,6 @@
         }
 
         p {
-            text-align: justify;
             line-height: 1.8;
         }
 

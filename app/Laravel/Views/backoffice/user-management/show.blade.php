@@ -1,11 +1,11 @@
 @extends('backoffice._layouts.main')
 
 @section('content')
-    <main class="flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
-
-        <div class="mb-4">
-            <h3 class="fw-medium mb-1">Account Details</h3>
-            <p class="text-primary fw-medium small mb-0">
+    <main class="app-main flex-grow-1 p-3 p-md-4 p-lg-5" style="min-width:0">
+        <div class="app-page-header">
+            <p class="app-page-eyebrow">Account Management</p>
+            <h1 class="app-page-title">Account Details</h1>
+            <p class="app-page-description">
                 View user account information
             </p>
         </div>
