@@ -110,7 +110,7 @@ class MainController extends Controller
         if ($id !== null) {
             $this->data['article'] = Article::with('user')
                 ->where('is_active', true)
-                ->findOrFail($id);
+                ->find($id);
 
             if (!$this->data['article']) {
                 return view('errors.404');
