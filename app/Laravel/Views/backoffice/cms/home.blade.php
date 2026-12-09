@@ -76,7 +76,8 @@
                                     class="form-control form-control-lg @error('title.' . $section) is-invalid @enderror"
                                     name="title[{{ $section }}]" id="title-{{ $section }}"
                                     placeholder="Enter {{ strtolower($details['label']) }} title"
-                                    value="{{ old('title.' . $section, $homeSection->title ?? $details['title']) }}">
+                                    value="{{ old('title.' . $section, $homeSection->title ?? $details['title']) }}"
+                                    maxlength="255">
 
                                 @error('title.' . $section)
                                     <div class="invalid-feedback">{{ $message }}</div>

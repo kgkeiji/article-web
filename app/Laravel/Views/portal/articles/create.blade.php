@@ -16,11 +16,8 @@
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="name" class="form-label fw-semibold">Title</label>
-                        <input id="name" name="name" value="{{ old('name') }}"
-                            class="form-control @error('name') is-invalid @enderror"
-                            required minlength="2" maxlength="100"
-                            pattern="[A-Za-z0-9'.\s\-]+"
-                            title="2-100 characters: letters, numbers, spaces, apostrophes, periods or hyphens.">
+                        <input id="name" name="name" value="{{ old('name') }}" maxlength="100"
+                            class="form-control @error('name') is-invalid @enderror">
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -37,7 +34,7 @@
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold">Image</label>
                         <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png"
-                            class="form-control @error('image') is-invalid @enderror" required>
+                            class="form-control @error('image') is-invalid @enderror">
                         @error('image')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
