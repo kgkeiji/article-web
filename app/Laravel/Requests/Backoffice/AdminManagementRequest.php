@@ -13,13 +13,13 @@ class AdminManagementRequest extends RequestManager
     {
         if ($this->has('name')) {
             $this->merge([
-                'name' => strtoupper((string) $this->input('name')),
+                'name' => strtoupper((string)$this->input('name')),
             ]);
         }
 
         if ($this->has('email')) {
             $this->merge([
-                'email' => strtolower(trim((string) $this->input('email'))),
+                'email' => strtolower(trim((string)$this->input('email'))),
             ]);
         }
     }
@@ -29,13 +29,13 @@ class AdminManagementRequest extends RequestManager
         $isCreating = $this->route('id') === null;
 
         return [
-            'name' => 'required|string|min:2|max:255',
+            'name' => 'required|string|between:2,255',
             'email' => [
                 'required',
                 'string',
                 'max:255',
                 'email',
-                Rule::unique(Admin::class, 'email')->ignore((int) $this->route('id')),
+                Rule::unique(Admin::class, 'email')->ignore((int)$this->route('id')),
             ],
             'password' => [
                 $isCreating ? 'required' : 'nullable',

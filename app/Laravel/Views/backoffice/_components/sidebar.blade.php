@@ -94,7 +94,7 @@
                         <li>
                             <a href="{{ route('backoffice.cms.messages') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('backoffice.cms.messages') ? 'active' : '' }}">
+                                {{ request()->routeIs('backoffice.cms.messages*') ? 'active' : '' }}">
                                 <i class="bi bi-envelope fs-5"></i>
                                 <span class="small fw-medium">Messages</span>
                             </a>
@@ -251,9 +251,9 @@
                         <li>
                             <a href="{{ route('backoffice.cms.messages') }}"
                                 class="nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2
-                                {{ request()->routeIs('backoffice.cms.messages') ? 'active' : '' }}"
+                                {{ request()->routeIs('backoffice.cms.messages*') ? 'active' : '' }}"
                                 data-bs-dismiss="offcanvas"
-                                @if (request()->routeIs('backoffice.cms.messages')) aria-current="page" @endif>
+                                @if (request()->routeIs('backoffice.cms.messages*')) aria-current="page" @endif>
                                 <i class="bi bi-envelope fs-5"></i>
                                 <span class="small fw-medium">Messages</span>
                             </a>

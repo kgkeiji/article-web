@@ -12,13 +12,13 @@ class UserManagementRequest extends RequestManager
     {
         if ($this->has('name')) {
             $this->merge([
-                'name' => strtoupper((string) $this->input('name')),
+                'name' => strtoupper((string)$this->input('name')),
             ]);
         }
 
         if ($this->has('email')) {
             $this->merge([
-                'email' => strtolower(trim((string) $this->input('email'))),
+                'email' => strtolower(trim((string)$this->input('email'))),
             ]);
         }
     }
@@ -31,7 +31,7 @@ class UserManagementRequest extends RequestManager
         }
 
         return [
-            'name' => 'required|string|min:2|max:255',
+            'name' => 'required|string|between:2,255',
             'email' => ['required', 'string', 'max:255', 'email', $emailRule],
             'password' => [
                 $this->route('id') === null ? 'required' : 'nullable',
