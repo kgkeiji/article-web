@@ -56,7 +56,7 @@
                                 <a href="{{ route('portal.profile.show') }}"
                                     class="dropdown-item text-primary rounded d-flex align-items-center gap-2 py-2">
 
-                                    Profile
+                                    Go to Portal
                                 </a>
                             </li>
 
