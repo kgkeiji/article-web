@@ -27,9 +27,9 @@
                         <label for="article-filter" class="visually-hidden">Filter articles</label>
                         <select id="article-filter" name="filter" class="form-select article-filter-select">
                             <option value="all" @selected($filter === 'all')>All articles</option>
+                            <option value="featured" @selected($filter === 'featured')>Featured</option>
                             <option value="active" @selected($filter === 'active')>Active</option>
                             <option value="inactive" @selected($filter === 'inactive')>Inactive</option>
-                            <option value="featured" @selected($filter === 'featured')>Featured</option>
                         </select>
                         <button type="submit" class="btn btn-primary">Apply filters</button>
                         @if ($filter !== 'all')

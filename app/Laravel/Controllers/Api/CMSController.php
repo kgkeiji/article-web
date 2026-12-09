@@ -14,20 +14,20 @@ class CMSController extends Controller
 
     public function home(PageRequest $request)
     {
-        return $this->showPage(Home::class, 'home');
+        return $this->show_page(Home::class, 'home');
     }
 
     public function about(PageRequest $request)
     {
-        return $this->showPage(About::class, 'about');
+        return $this->show_page(About::class, 'about');
     }
 
     public function contact(PageRequest $request)
     {
-        return $this->showPage(Contact::class, 'contact');
+        return $this->show_page(Contact::class, 'contact');
     }
 
-    private function showPage(string $modelClass, string $page, ?array $sections = null)
+    private function show_page(string $modelClass, string $page, ?array $sections = null)
     {
         $this->data = [
             'status' => true,

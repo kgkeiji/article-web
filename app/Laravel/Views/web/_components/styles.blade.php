@@ -267,7 +267,7 @@
             padding: 0.65rem 0.75rem !important;
         }
 
-        #navbarSupportedContent > div {
+        #navbarSupportedContent>div {
             margin-top: 0.75rem;
             padding-top: 0.75rem;
             border-top: 1px solid var(--app-border);
@@ -571,7 +571,7 @@
         border-top: 1px solid var(--app-border-soft);
     }
 
-    .container > .featured-section:first-child {
+    .container>.featured-section:first-child {
         padding-top: clamp(2rem, 4vw, 3rem);
         border-top: 0;
     }
@@ -608,16 +608,19 @@
     }
 
     .featured-card-media {
+        position: relative;
+        height: 240px;
         overflow: hidden;
         flex-shrink: 0;
         background: #f1f3f5;
     }
 
     .featured-card-media img {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 10;
+        height: 100%;
         object-fit: cover;
     }
 
@@ -801,6 +804,7 @@
     .article-card-media {
         flex: 0 0 128px;
         width: 128px;
+        height: 96px;
         overflow: hidden;
         background: #f1f3f5;
         border-radius: 0.5rem;
@@ -809,8 +813,7 @@
     .article-card-media img {
         display: block;
         width: 100%;
-        height: auto;
-        aspect-ratio: 4 / 3;
+        height: 100%;
         object-fit: cover;
     }
 
@@ -1113,7 +1116,7 @@
         line-height: 1.75;
     }
 
-    .prose > :last-child {
+    .prose> :last-child {
         margin-bottom: 0;
     }
 
@@ -1267,11 +1270,7 @@
         .article-card-media {
             flex-basis: 160px;
             width: 160px;
-        }
-
-        .article-card-media img {
-            height: 100%;
-            aspect-ratio: auto;
+            height: 120px;
         }
     }
 
@@ -1282,12 +1281,8 @@
 
         .featured-card-media {
             flex: 0 0 44%;
-        }
-
-        .featured-card-media img {
-            height: 100%;
+            height: auto;
             min-height: 360px;
-            aspect-ratio: auto;
         }
 
         .footer-nav {
@@ -1299,6 +1294,7 @@
         .article-card-media {
             flex-basis: 180px;
             width: 180px;
+            height: 135px;
         }
 
         .position-lg-absolute {

@@ -50,7 +50,7 @@ class MainController extends Controller
         return view('web.contact', $this->data);
     }
 
-    public function submitContact(MessageRequest $request)
+    public function submit_contact(MessageRequest $request)
     {
 
         DB::beginTransaction();
@@ -110,7 +110,11 @@ class MainController extends Controller
         if ($id !== null) {
             $this->data['article'] = Article::with('user')
                 ->where('is_active', true)
-                ->findOrFail($id);
+                ->find($id);
+
+            if (!$this->data['article']) {
+                return view('errors.404');
+            }
 
             $incrementViews($this->data['article']);
         }
