@@ -16,7 +16,10 @@
         <article class="card shadow-sm border-0">
             @if ($article->filename && $article->directory)
                 <img src="{{ rtrim($article->directory, '/') . '/' . $article->filename }}" alt="{{ $article->name }}"
-                    class="card-img-top">
+                    class="card-img-top"
+                    onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
+            @else
+                <img src="{{ asset('assets/images/diorama.png') }}" alt="Default article image" class="card-img-top">
             @endif
             <div class="card-body p-4">
                 <h2 class="h4 fw-bold mb-3">{{ $article->name }}</h2>

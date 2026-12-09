@@ -6,7 +6,8 @@
             <div class="col-md-6 mb-4">
                 @if ($article && $article->filename && $article->directory)
                     <img src="{{ rtrim($article->directory, '/') . '/' . $article->filename }}" class="img-fluid rounded mb-4"
-                        alt="{{ $article->name }}">
+                        alt="{{ $article->name }}"
+                        onerror="this.onerror=null;this.src='{{ asset('assets/images/diorama.png') }}';">
                 @else
                     <img src="{{ asset('assets/images/diorama.png') }}" class="img-fluid rounded mb-4"
                         alt="A creative digital landscape">
