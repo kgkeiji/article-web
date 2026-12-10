@@ -2,7 +2,15 @@
 
 @section('content')
     <div class="container articles-page">
+
+
         <header class="page-header">
+            @if (session('notification-status'))
+                <div class="alert alert-danger mb-4" role="alert">
+                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                    <span>{{ session('notification-msg') }}</span>
+                </div>
+            @endif
             <p class="eyebrow">The collection</p>
             <h1 class="page-title">Articles</h1>
             <p class="page-lead">

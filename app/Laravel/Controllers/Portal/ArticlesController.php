@@ -44,7 +44,9 @@ class ArticlesController extends Controller
         $this->data['article'] = Article::where('user_id', $request->user('user')->id)->find($id);
 
         if (!$this->data['article']) {
-            return view('errors.404');
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'That article does not exist or was removed.');
+            return redirect()->route('portal.articles.index');
         }
 
         return view('portal.articles.show', $this->data);
@@ -89,7 +91,9 @@ class ArticlesController extends Controller
         $this->data['article'] = Article::where('user_id', $request->user('user')->id)->find($id);
 
         if (!$this->data['article']) {
-            return view('errors.404');
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'That article does not exist or was removed.');
+            return redirect()->route('portal.articles.index');
         }
 
         return view('portal.articles.edit', $this->data);

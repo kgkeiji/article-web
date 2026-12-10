@@ -36,12 +36,18 @@ class ArticlesController extends Controller
         return view('backoffice.cms.articles', $data);
     }
 
-    public function show($id)
+    public function show($id = null)
     {
         $data = [
             'page_title' => 'Article Details',
-            'article' => Article::with('user')->findOrFail($id),
+            'article' => Article::with('user')->find($id),
         ];
+
+        if (!$data['article']) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'That article does not exist or was removed.');
+            return redirect()->route('backoffice.cms.articles');
+        }
 
         return view('backoffice.cms.articles.show', $data);
     }

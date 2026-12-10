@@ -103,21 +103,20 @@ class MainController extends Controller
 
     public function article(PageRequest $request, IncrementArticleViewsAction $incrementViews, $id = null)
     {
+        $this->data['article'] = Article::with('user')
+            ->where('is_active', true)
+            ->find($id);
+
+        if (!$this->data['article']) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'That article does not exist or was removed.');
+            return redirect()->route('web.articles');
+        }
+
+        $incrementViews($this->data['article']);
+
         $this->data['record'] = auth('user')->user();
         $this->data['page_title'] = 'Article Page';
-        $this->data['article'] = null;
-
-        if ($id !== null) {
-            $this->data['article'] = Article::with('user')
-                ->where('is_active', true)
-                ->find($id);
-
-            if (!$this->data['article']) {
-                return view('errors.404');
-            }
-
-            $incrementViews($this->data['article']);
-        }
 
         return view('web.article', $this->data);
     }
